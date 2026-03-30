@@ -30,9 +30,13 @@ class _LoginFormState extends State<LoginForm> {
       listener: (context, state) {
         if (state is loginSuccess) {
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(
+            SnackBar(
+                backgroundColor: AppColors.success,
+                content: Text(
               'تم تسجيل الدخول بنجاح',
-              style: AppTextStyles.bodyStyle,
+              style: AppTextStyles.bodyStyle.copyWith(
+                color: AppColors.white,
+              ),
 
             )),
           );
@@ -44,9 +48,13 @@ class _LoginFormState extends State<LoginForm> {
 
         if (state is loginError) {
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(
+            SnackBar(
+              backgroundColor: AppColors.primaryRed,
+                content: Text(
                 'احد المدخلات خطأ حاول مرة اخرى',
-                style: AppTextStyles.bodyStyle,
+                style: AppTextStyles.bodyStyle.copyWith(
+                  color: AppColors.white,
+                ),
 
             )),
           );
