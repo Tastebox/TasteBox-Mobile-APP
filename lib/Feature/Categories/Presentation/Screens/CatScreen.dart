@@ -45,7 +45,9 @@ class CatScreen extends StatelessWidget {
                         itemCount: categories.length,
                         itemBuilder: (context, index) {
                           final category = categories[index];
-                          return GestureDetector(
+                          return CategoryItem(
+                            image: category.imageUrl,
+                            title: category.name,
                             onTap: () {
                               Navigator.push(
                                 context,
@@ -57,10 +59,6 @@ class CatScreen extends StatelessWidget {
                                 ),
                               );
                             },
-                            child: CategoryItem(
-                              image: category.imageUrl,
-                              title: category.name,
-                            ),
                           );
                         },
                       );
