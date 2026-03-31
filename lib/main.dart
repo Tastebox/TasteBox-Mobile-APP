@@ -3,7 +3,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:tasteify/Core/cache/cache_helper.dart';
+import 'package:tasteify/Feature/Cart/ViewModel/cubit/cart_cubit.dart';
 import 'package:tasteify/Feature/Categories/ViewModel/cubit/categories_cubit.dart';
+import 'package:tasteify/Feature/Favourite/ViewModel/Cubit/fav_cubit.dart';
 import 'package:tasteify/Feature/productdetails/viewmodel/cubit/product_details_cubit.dart';
 import 'package:tasteify/Feature/productdetails/viewmodel/cubit/products_cubit.dart';
 import 'package:tasteify/Feature/splash/splashScreen.dart';
@@ -27,6 +29,8 @@ class MyApp extends StatelessWidget {
           BlocProvider(create: (_) => CategoriesCubit()),
           BlocProvider(create: (_) => ProductsCubit()),
           BlocProvider(create: (_) => ProductDetailsCubit()),
+          BlocProvider(create: (_) => FavCubit()),
+          BlocProvider(create: (_) => CartCubit()),
         ],
         child: MaterialApp(
           debugShowCheckedModeBanner: false,

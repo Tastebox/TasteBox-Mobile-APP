@@ -13,6 +13,7 @@ class ProductCard extends StatelessWidget {
   final VoidCallback? onAddPressed;
   final VoidCallback? onFavoritePressed;
   final bool isFavorite;
+  final bool isInCart;
 
   const ProductCard({
     super.key,
@@ -25,6 +26,7 @@ class ProductCard extends StatelessWidget {
     this.onAddPressed,
     this.onFavoritePressed,
     this.isFavorite = false,
+    this.isInCart = false,
   });
 
   @override
@@ -203,16 +205,16 @@ class ProductCard extends StatelessWidget {
                     ),
 
                     GestureDetector(
-                      onTap: onAddPressed,
+                      onTap: isInCart ? null : onAddPressed,
                       child: Container(
                         width: 32.w,
                         height: 32.h,
                         decoration: BoxDecoration(
-                          color:AppColors.darkerRed.withOpacity(0.8),
+                          color: isInCart ? Colors.green : AppColors.darkerRed.withOpacity(0.8),
                           shape: BoxShape.circle,
                         ),
                         child: Icon(
-                          CupertinoIcons.add,
+                          isInCart ? CupertinoIcons.check_mark : CupertinoIcons.add,
                           size: 18.sp,
                           color: CupertinoColors.white,
                         ),

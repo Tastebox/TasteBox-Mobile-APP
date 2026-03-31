@@ -4,6 +4,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:tasteify/Core/utils/appText.dart';
 import 'package:tasteify/Core/utils/colors.dart';
+import 'package:tasteify/Feature/Cart/ViewModel/cubit/cart_cubit.dart';
+import 'package:tasteify/Feature/Favourite/ViewModel/Cubit/fav_cubit.dart';
 import 'package:tasteify/Feature/productdetails/viewmodel/cubit/product_details_cubit.dart';
 
 class ProductDetailsScreen extends StatefulWidget {
@@ -30,6 +32,8 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
       widget.categoryId,
       widget.productId,
     );
+    context.read<FavCubit>().getFav();
+    context.read<CartCubit>().getCart();
   }
 
   @override
@@ -59,10 +63,25 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                     onPressed: () => Navigator.pop(context),
                   ),
                   actions: [
-                    IconButton(
-                      icon: const Icon(Icons.favorite_border, color: Colors.white),
-                      onPressed: () {
-                        // Add to favorites
+                    BlocBuilder<FavCubit, FavState>(
+                      builder: (context, favState) {
+                        bool isFavorite = false;
+                        if (favState is FavLoaded) {
+                          isFavorite = favState.favProduct.any((p) => p.id == product.id);
+                        }
+                        return IconButton(
+                          icon: Icon(
+                            isFavorite ? Icons.favorite : Icons.favorite_border,
+                            color: isFavorite ? Colors.red : Colors.white,
+                          ),
+                          onPressed: () {
+                            if (isFavorite) {
+                              context.read<FavCubit>().removeFromFav(product.id);
+                            } else {
+                              context.read<FavCubit>().addToFav(product.id);
+                            }
+                          },
+                        );
                       },
                     ),
                     IconButton(
@@ -361,114 +380,128 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
         },
       ),
       bottomNavigationBar: BlocBuilder<ProductDetailsCubit, ProductDetailsState>(
-        builder: (context, state) {
-          if (state is ProductDetailSuccess) {
-            final product = state.product;
-            return Container(
-              padding: EdgeInsets.all(16.w),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withOpacity(0.1),
-                    blurRadius: 10,
-                    offset: const Offset(0, -5),
-                  ),
-                ],
-              ),
-              child: SafeArea(
-                child: Row(
-                  children: [
-                    // Quantity Selector
-                    Container(
-                      decoration: BoxDecoration(
-                        border: Border.all(color: Colors.grey[300]!),
-                        borderRadius: BorderRadius.circular(12.r),
-                      ),
-                      child: Row(
-                        children: [
-                          IconButton(
-                            icon: const Icon(Icons.remove),
-                            onPressed: quantity > product.minOrderQty
-                                ? () {
-                              setState(() {
-                                quantity--;
-                              });
-                            }
-                                : null,
-                          ),
-                          Container(
-                            padding: EdgeInsets.symmetric(horizontal: 12.w),
-                            child: Text(
-                              '$quantity',
-                              style: TextStyle(
-                                fontSize: 16.sp,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                          ),
-                          IconButton(
-                            icon: const Icon(Icons.add),
-                            onPressed: quantity < product.maxOrderQty &&
-                                quantity < product.quantityInStock
-                                ? () {
-                              setState(() {
-                                quantity++;
-                              });
-                            }
-                                : null,
-                          ),
-                        ],
-                      ),
-                    ),
-                    SizedBox(width: 12.w),
+        builder: (context, detailState) {
+          if (detailState is ProductDetailSuccess) {
+            final product = detailState.product;
+            return BlocBuilder<CartCubit, CartState>(
+              builder: (context, cartState) {
+                bool isInCart = false;
+                if (cartState is CartLoaded) {
+                  isInCart = cartState.cart.items.any((item) => item.productId == product.id);
+                }
 
-                    // Add to Cart Button
-                    Expanded(
-                      child: ElevatedButton(
-                        onPressed: product.quantityInStock > 0
-                            ? () {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(
-                              content: Text(
-                                'تم إضافة $quantity ${product.unitSymbol} من ${product.name} للسلة',
-                              ),
-                              backgroundColor: AppColors.primaryRed,
-                              duration: const Duration(seconds: 2),
-                            ),
-                          );
-                        }
-                            : null,
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: AppColors.primaryRed,
-                          foregroundColor: Colors.white,
-                          padding: EdgeInsets.symmetric(vertical: 16.h),
-                          shape: RoundedRectangleBorder(
+                return Container(
+                  padding: EdgeInsets.all(16.w),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withOpacity(0.1),
+                        blurRadius: 10,
+                        offset: const Offset(0, -5),
+                      ),
+                    ],
+                  ),
+                  child: SafeArea(
+                    child: Row(
+                      children: [
+                        // Quantity Selector
+                        Container(
+                          decoration: BoxDecoration(
+                            border: Border.all(color: Colors.grey[300]!),
                             borderRadius: BorderRadius.circular(12.r),
                           ),
-                          disabledBackgroundColor: Colors.grey,
-                        ),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            const Icon(Icons.shopping_cart),
-                            SizedBox(width: 8.w),
-                            Text(
-                              product.quantityInStock > 0
-                                  ? 'إضافة للسلة'
-                                  : 'غير متوفر',
-                              style: TextStyle(
-                                fontSize: 16.sp,
-                                fontWeight: FontWeight.bold,
+                          child: Row(
+                            children: [
+                              IconButton(
+                                icon: const Icon(Icons.remove),
+                                onPressed: !isInCart && quantity > product.minOrderQty
+                                    ? () {
+                                  setState(() {
+                                    quantity--;
+                                  });
+                                }
+                                    : null,
                               ),
-                            ),
-                          ],
+                              Container(
+                                padding: EdgeInsets.symmetric(horizontal: 12.w),
+                                child: Text(
+                                  '$quantity',
+                                  style: TextStyle(
+                                    fontSize: 16.sp,
+                                    fontWeight: FontWeight.bold,
+                                    color: isInCart ? Colors.grey : Colors.black,
+                                  ),
+                                ),
+                              ),
+                              IconButton(
+                                icon: const Icon(Icons.add),
+                                onPressed: !isInCart && quantity < product.maxOrderQty &&
+                                    quantity < product.quantityInStock
+                                    ? () {
+                                  setState(() {
+                                    quantity++;
+                                  });
+                                }
+                                    : null,
+                              ),
+                            ],
+                          ),
                         ),
-                      ),
+                        SizedBox(width: 12.w),
+
+                        // Add to Cart Button
+                        Expanded(
+                          child: ElevatedButton(
+                            onPressed: (product.quantityInStock > 0 && !isInCart)
+                                ? () {
+                              context.read<CartCubit>().addToCart(product.id, quantity.toDouble());
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(
+                                  content: Text(
+                                    'تم إضافة $quantity ${product.unitSymbol} من ${product.name} للسلة',
+                                  ),
+                                  backgroundColor: AppColors.primaryRed,
+                                  duration: const Duration(seconds: 2),
+                                ),
+                              );
+                            }
+                                : null,
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: isInCart ? Colors.green : AppColors.primaryRed,
+                              foregroundColor: Colors.white,
+                              padding: EdgeInsets.symmetric(vertical: 16.h),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(12.r),
+                              ),
+                              disabledBackgroundColor: isInCart ? Colors.green : Colors.grey,
+                            ),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Icon(isInCart ? Icons.check : Icons.shopping_cart),
+                                SizedBox(width: 8.w),
+                                Text(
+                                  isInCart 
+                                      ? 'تم الإضافة'
+                                      : product.quantityInStock > 0
+                                          ? 'إضافة للسلة'
+                                          : 'غير متوفر',
+                                  style: TextStyle(
+                                    fontSize: 16.sp,
+                                    fontWeight: FontWeight.bold,
+                                    color: Colors.white,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
-                  ],
-                ),
-              ),
+                  ),
+                );
+              },
             );
           }
           return const SizedBox();

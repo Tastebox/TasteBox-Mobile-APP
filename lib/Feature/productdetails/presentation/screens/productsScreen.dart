@@ -5,6 +5,8 @@ import 'package:tasteify/Core/utils/colors.dart';
 import 'package:tasteify/Core/widgets/SearchField.dart';
 import 'package:tasteify/Core/widgets/custAppBaar.dart';
 import 'package:tasteify/Core/widgets/ProductCard.dart';
+import 'package:tasteify/Feature/Cart/ViewModel/cubit/cart_cubit.dart';
+import 'package:tasteify/Feature/Favourite/ViewModel/Cubit/fav_cubit.dart';
 import 'package:tasteify/Feature/productdetails/presentation/screens/ProductDetails.dart';
 import 'package:tasteify/Feature/productdetails/viewmodel/cubit/products_cubit.dart';
 
@@ -26,8 +28,9 @@ class _ProductsScreenState extends State<ProductsScreen> {
   @override
   void initState() {
     super.initState();
-    context.read<ProductsCubit>()
-        .fetchCategoryProducts(widget.categoryId);
+    context.read<ProductsCubit>().fetchCategoryProducts(widget.categoryId);
+    context.read<FavCubit>().getFav();
+    context.read<CartCubit>().getCart();
   }
 
 
@@ -87,30 +90,55 @@ class _ProductsScreenState extends State<ProductsScreen> {
                       itemCount: products.length,
                       itemBuilder: (context, index) {
                         final product = products[index];
-                        return GestureDetector(
-                          onTap: (){
-                            Navigator.push(context, MaterialPageRoute(builder: (context)=>ProductDetailsScreen(categoryId: widget.categoryId, productId: product.id,)));
+                        return BlocBuilder<FavCubit, FavState>(
+                          builder: (context, favState) {
+                            return BlocBuilder<CartCubit, CartState>(
+                              builder: (context, cartState) {
+                                bool isFavorite = false;
+                                if (favState is FavLoaded) {
+                                  isFavorite = favState.favProduct.any((p) => p.id == product.id);
+                                }
+
+                                bool isInCart = false;
+                                if (cartState is CartLoaded) {
+                                  isInCart = cartState.cart.items.any((item) => item.productId == product.id);
+                                }
+
+                                return GestureDetector(
+                                  onTap: (){
+                                    Navigator.push(context, MaterialPageRoute(builder: (context)=>ProductDetailsScreen(categoryId: widget.categoryId, productId: product.id,)));
+                                  },
+                                  child: ProductCard(
+                                    imagePath: product.imageUrl,
+                                    productName: product.name,
+                                    price: '${product.finalPrice.toStringAsFixed(0)} جنيه',
+                                    discount: product.discountPercentage,
+                                    isWeighedProduct: product.isWeighedProduct,
+                                    unitSymbol: product.unitSymbol,
+                                    isFavorite: isFavorite,
+                                    isInCart: isInCart,
+                                    onAddPressed: () {
+                                      context.read<CartCubit>().addToCart(product.id, 1);
+                                      ScaffoldMessenger.of(context).showSnackBar(
+                                        SnackBar(
+                                          content: Text('تم إضافة ${product.name} للسلة'),
+                                          duration: const Duration(seconds: 1),
+                                          backgroundColor: AppColors.primaryRed,
+                                        ),
+                                      );
+                                    },
+                                    onFavoritePressed: () {
+                                      if (isFavorite) {
+                                        context.read<FavCubit>().removeFromFav(product.id);
+                                      } else {
+                                        context.read<FavCubit>().addToFav(product.id);
+                                      }
+                                    },
+                                  ),
+                                );
+                              },
+                            );
                           },
-                          child: ProductCard(
-                            imagePath: product.imageUrl,
-                            productName: product.name,
-                            price: '${product.finalPrice.toStringAsFixed(0)} جنيه',
-                            discount: product.discountPercentage,
-                            isWeighedProduct: product.isWeighedProduct,
-                            unitSymbol: product.unitSymbol,
-                            onAddPressed: () {
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(
-                                  content: Text('تم إضافة ${product.name} للسلة'),
-                                  duration: const Duration(seconds: 1),
-                                  backgroundColor: AppColors.primaryRed,
-                                ),
-                              );
-                            },
-                            onFavoritePressed: () {
-                              // Add to favorites logic
-                            },
-                          ),
                         );
                       },
                     );

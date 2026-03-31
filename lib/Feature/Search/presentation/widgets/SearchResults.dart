@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:tasteify/Core/widgets/ProductCard.dart';
 import 'package:tasteify/Feature/Categories/ViewModel/model/CategoryWithProducts.dart';
+import 'package:tasteify/Feature/Favourite/ViewModel/Cubit/fav_cubit.dart';
 
 class SearchResults extends StatelessWidget {
   final List<Product> products;
@@ -20,16 +22,30 @@ class SearchResults extends StatelessWidget {
       ),
       itemBuilder: (context, index) {
         final product = products[index];
-        return ProductCard(
-          imagePath: product.imageUrl,
-          productName: product.name,
-          price: '${(product.discountedPrice ?? product.unitPrice).toStringAsFixed(2)} ج.م',
-          discount: product.discountPercentage,
-          isWeighedProduct: product.isWeighedProduct,
-          unitSymbol: product.unitSymbol,
-          isFavorite: false,
-          onFavoritePressed: () {},
-          onAddPressed: () {},
+        return BlocBuilder<FavCubit, FavState>(
+          builder: (context, favState) {
+            bool isFavorite = false;
+            if (favState is FavLoaded) {
+              isFavorite = favState.favProduct.any((p) => p.id == product.id);
+            }
+            return ProductCard(
+              imagePath: product.imageUrl,
+              productName: product.name,
+              price: '${(product.discountedPrice ?? product.unitPrice).toStringAsFixed(2)} ج.م',
+              discount: product.discountPercentage,
+              isWeighedProduct: product.isWeighedProduct,
+              unitSymbol: product.unitSymbol,
+              isFavorite: isFavorite,
+              onFavoritePressed: () {
+                if (isFavorite) {
+                  context.read<FavCubit>().removeFromFav(product.id);
+                } else {
+                  context.read<FavCubit>().addToFav(product.id);
+                }
+              },
+              onAddPressed: () {},
+            );
+          },
         );
       },
     );

@@ -1,5 +1,6 @@
 class FavProduct {
   final int id;
+  final int? categoryId;
   final String name;
   final String description;
   final String imageUrl;
@@ -16,6 +17,7 @@ class FavProduct {
 
   FavProduct({
     required this.id,
+    this.categoryId,
     required this.name,
     required this.description,
     required this.imageUrl,
@@ -34,6 +36,7 @@ class FavProduct {
   factory FavProduct.fromJson(Map<String, dynamic> json) {
     return FavProduct(
       id: (json['id'] as num).toInt(),
+      categoryId: json['categoryId'] != null ? (json['categoryId'] as num).toInt() : null,
       name: json['name'] as String,
       description: json['description'] as String,
       imageUrl: json['imageUrl'] as String,
@@ -63,6 +66,7 @@ class FavProduct {
   Map<String, dynamic> toJson() {
     return {
       'id': id,
+      'categoryId': categoryId,
       'name': name,
       'description': description,
       'imageUrl': imageUrl,
