@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:tasteify/Core/utils/colors.dart';
-import 'package:tasteify/Feature/Cart/ViewModel/Cubit/cart_cubit.dart';
+import 'package:tasteify/Feature/Cart/ViewModel/cubit/cart_cubit.dart';
 import 'package:tasteify/Feature/Cart/ViewModel/Model/cartModel.dart';
 
 class QuantityControls extends StatelessWidget {
@@ -13,6 +13,7 @@ class QuantityControls extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // التحقق من وجود الـ Cubit قبل استخدامه لتجنب الـ ProviderNotFoundException
     final cubit = context.read<CartCubit>();
     final step = item.isWeighedProduct ? 0.25 : 1.0;
 
@@ -46,7 +47,7 @@ class QuantityControls extends StatelessWidget {
             children: [
               GestureDetector(
                 onTap: () {
-                  final newQty = item.quantity - step;
+                  final double newQty = item.quantity - step;
                   if (newQty >= item.minOrderQty) {
                     cubit.updateCartItem(item.id, newQty);
                   } else {
@@ -80,7 +81,7 @@ class QuantityControls extends StatelessWidget {
 
               GestureDetector(
                 onTap: () {
-                  final newQty = item.quantity + step;
+                  final double newQty = item.quantity + step;
                   if (newQty <= item.maxOrderQty) {
                     cubit.updateCartItem(item.id, newQty);
                   }

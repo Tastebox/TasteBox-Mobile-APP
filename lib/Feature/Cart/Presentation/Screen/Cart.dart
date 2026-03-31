@@ -6,63 +6,67 @@ import 'package:tasteify/Core/widgets/custAppBaar.dart';
 import 'package:tasteify/Feature/Cart/Presentation/widgets/CartItemCard.dart';
 import 'package:tasteify/Feature/Cart/Presentation/widgets/CartStateWidgets.dart';
 import 'package:tasteify/Feature/Cart/Presentation/widgets/CartSummary.dart';
-import 'package:tasteify/Feature/Cart/ViewModel/Cubit/cart_cubit.dart';
+import 'package:tasteify/Feature/Cart/ViewModel/cubit/cart_cubit.dart';
 
-class CartScreen extends StatelessWidget {
+class CartScreen extends StatefulWidget {
   const CartScreen({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    return BlocProvider(
-      create: (_) => CartCubit()..getCart(),
-      child: Scaffold(
-        appBar: CustomAppBar(title: "السلة", showBackButton: false),
-        body: BlocBuilder<CartCubit, CartState>(
-          builder: (context, state) {
-            return _buildBody(context, state);
-          },
-        ),
-      ),
-    );
+  State<CartScreen> createState() => _CartScreenState();
+}
+
+class _CartScreenState extends State<CartScreen> {
+  @override
+  void initState() {
+    super.initState();
+    context.read<CartCubit>().getCart();
   }
 
-  Widget _buildBody(BuildContext context, CartState state) {
-    if (state is CartLoading) {
-      return const CartLoadingWidget();
-    }
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: CustomAppBar(title: "السلة", showBackButton: false),
+      body: BlocBuilder<CartCubit, CartState>(
+        builder: (context, state) {
+          if (state is CartLoading) {
+            return const CartLoadingWidget();
+          }
 
-    if (state is CartFailure) {
-      return CartErrorWidget(
-        errorMessage: state.errorMessage,
-        onRetry: () => context.read<CartCubit>().getCart(),
-      );
-    }
+          if (state is CartFailure) {
+            return CartErrorWidget(
+              errorMessage: state.errorMessage,
+              onRetry: () => context.read<CartCubit>().getCart(),
+            );
+          }
 
-    if (state is CartLoaded) {
-      final cart = state.cart;
+          if (state is CartLoaded) {
+            final cart = state.cart;
 
-      if (cart.items.isEmpty) {
-        return const CartEmptyWidget();
-      }
+            if (cart.items.isEmpty) {
+              return const CartEmptyWidget();
+            }
 
-      return Column(
-        children: [
-          Expanded(
-            child: ListView.separated(
-              padding: EdgeInsets.all(12.w),
-              itemCount: cart.items.length,
-              separatorBuilder: (_, __) => SizedBox(height: 10.h),
-              itemBuilder: (context, index) {
-                final item = cart.items[index];
-                return CartItemCard(item: item);
-              },
-            ),
-          ),
-          CartSummary(cart: cart),
-        ],
-      );
-    }
+            return Column(
+              children: [
+                Expanded(
+                  child: ListView.separated(
+                    padding: EdgeInsets.all(12.w),
+                    itemCount: cart.items.length,
+                    separatorBuilder: (_, __) => SizedBox(height: 10.h),
+                    itemBuilder: (context, index) {
+                      final item = cart.items[index];
+                      return CartItemCard(item: item);
+                    },
+                  ),
+                ),
+                CartSummary(cart: cart),
+              ],
+            );
+          }
 
-    return const SizedBox();
+          return const SizedBox();
+        },
+      ),
+    );
   }
 }
