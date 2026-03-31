@@ -1,11 +1,36 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:tasteify/Core/cache/cache_helper.dart';
 import 'package:tasteify/Core/utils/appText.dart';
 import 'package:tasteify/Core/utils/colors.dart';
 import 'package:tasteify/Core/widgets/custAppBaar.dart';
 
-class ProfileView extends StatelessWidget {
+class ProfileView extends StatefulWidget {
   const ProfileView({super.key});
+
+  @override
+  State<ProfileView> createState() => _ProfileViewState();
+}
+
+class _ProfileViewState extends State<ProfileView> {
+  String fullName = '';
+  String email = '';
+  String phone = '';
+  String address = '';
+
+  @override
+  void initState() {
+    super.initState();
+
+    String firstName = CacheHelper().getData(key: 'firstName') ?? '';
+    String lastName = CacheHelper().getData(key: 'lastName') ?? '';
+
+    fullName = '$firstName $lastName';
+    email = CacheHelper().getData(key: 'email') ?? '';
+
+    phone = CacheHelper().getData(key: 'phone') ?? '---';
+    address = CacheHelper().getData(key: 'address') ?? '---';
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -25,7 +50,10 @@ class ProfileView extends StatelessWidget {
                     padding: EdgeInsets.all(4.w),
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
-                      border: Border.all(color: AppColors.primaryRed, width: 2.w),
+                      border: Border.all(
+                        color: AppColors.primaryRed,
+                        width: 2.w,
+                      ),
                     ),
                     child: CircleAvatar(
                       radius: 60.r,
@@ -57,49 +85,54 @@ class ProfileView extends StatelessWidget {
               ),
             ),
             SizedBox(height: 16.h),
+
+            // الاسم
             Text(
-              'أحمد محمد علي',
+              fullName,
               style: AppTextStyles.titleStyle.copyWith(fontSize: 22.sp),
             ),
+
+            // الايميل
             Text(
-              'ahmed.mohamed@example.com',
+              email,
               style: AppTextStyles.bodyStyle.copyWith(
                 color: AppColors.greyText,
                 fontWeight: FontWeight.normal,
               ),
             ),
+
             SizedBox(height: 32.h),
 
-            // Info Fields Section
+            // Info Section
             _buildInfoContainer([
               _buildInfoItem(
                 icon: Icons.person_outline,
                 label: 'الاسم الكامل',
-                value: 'أحمد محمد علي',
+                value: fullName,
               ),
               _buildDivider(),
               _buildInfoItem(
                 icon: Icons.email_outlined,
                 label: 'البريد الإلكتروني',
-                value: 'ahmed.mohamed@example.com',
+                value: email,
               ),
               _buildDivider(),
               _buildInfoItem(
                 icon: Icons.phone_android_outlined,
                 label: 'رقم الهاتف',
-                value: '01234567890',
+                value: phone,
               ),
               _buildDivider(),
               _buildInfoItem(
                 icon: Icons.location_on_outlined,
                 label: 'العنوان',
-                value: 'القاهرة، مصر',
+                value: address,
               ),
             ]),
 
             SizedBox(height: 40.h),
 
-            // Edit Button
+            // زرار التعديل
             SizedBox(
               width: double.infinity,
               height: 55.h,
