@@ -84,12 +84,12 @@ class FavScreen extends StatelessWidget {
                       }
                       return GestureDetector(
                         onTap: () {
-                          Navigator.push(context, MaterialPageRoute(
-                            builder: (context) => ProductDetailsScreen(
-                              productId: product.id,
-                              categoryId: product.categoryId ?? 0,
-                            ),
-                          ));
+                          // Navigator.push(context, MaterialPageRoute(
+                          //   builder: (context) => ProductDetailsScreen(
+                          //     productId: product.id,
+                          //     categoryId: product.categoryId ?? 0,
+                          //   ),
+                          // ));
                         },
                         child: ProductCard(
                           imagePath: product.imageUrl,
