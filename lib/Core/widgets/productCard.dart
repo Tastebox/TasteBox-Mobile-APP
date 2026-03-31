@@ -205,7 +205,7 @@ class ProductCard extends StatelessWidget {
                     ),
 
                     GestureDetector(
-                      onTap: isInCart ? null : onAddPressed,
+                      onTap: onAddPressed, // سماح بالضغط للتبديل (Toggle)
                       child: Container(
                         width: 32.w,
                         height: 32.h,

@@ -12,6 +12,7 @@ class CartCubit extends Cubit<CartState> {
 
   final Dio _dio = Dio();
   final String _baseUrl = "${Constant.baseUrl}cart";
+  CartModel? _cachedCart;
 
   Future<String?> _getToken() async {
     final token = await CacheHelper().getData(key: 'token');
@@ -27,17 +28,23 @@ class CartCubit extends Cubit<CartState> {
     },
   );
 
-  Future<void> getCart() async {
+  Future<void> getCart({bool refresh = false, bool showLoading = true}) async {
+    if (_cachedCart != null && !refresh) {
+      emit(CartLoaded(cart: _cachedCart!));
+      return;
+    }
+
     try {
       final token = await _getToken();
       if (token == null) return;
 
-      emit(CartLoading());
+      if (showLoading) emit(CartLoading());
 
       final response = await _dio.get(_baseUrl, options: _authOptions(token));
 
       if (response.statusCode == 200) {
-        emit(CartLoaded(cart: CartModel.fromJson(response.data)));
+        _cachedCart = CartModel.fromJson(response.data);
+        emit(CartLoaded(cart: _cachedCart!));
       } else {
         emit(CartFailure(errorMessage: 'Error: ${response.statusCode}'));
       }
@@ -57,9 +64,10 @@ class CartCubit extends Cubit<CartState> {
         options: _authOptions(token),
       );
 
-      if (response.statusCode == 200) {
+      if (response.statusCode == 200 || response.statusCode == 201) {
         emit(AddToCartSuccess());
-        emit(CartLoaded(cart: CartModel.fromJson(response.data)));
+        _cachedCart = CartModel.fromJson(response.data);
+        emit(CartLoaded(cart: _cachedCart!));
       } else {
         emit(AddToCartFailure(errorMessage: 'حدث خطأ المنتج متضافش ف السلة'));
       }
@@ -80,7 +88,8 @@ class CartCubit extends Cubit<CartState> {
       );
 
       if (response.statusCode == 200) {
-        emit(CartLoaded(cart: CartModel.fromJson(response.data)));
+        _cachedCart = CartModel.fromJson(response.data);
+        emit(CartLoaded(cart: _cachedCart!));
       } else {
         emit(CartFailure(errorMessage: 'حدث خطأ في تحديث الكمية'));
       }
@@ -90,15 +99,62 @@ class CartCubit extends Cubit<CartState> {
   }
 
   Future<void> removeCartItem(int itemId) async {
+    final currentState = state;
+    CartModel? previousCart;
+
+    // Optimistic UI Update
+    if (currentState is CartLoaded) {
+      previousCart = currentState.cart;
+      final updatedItems = currentState.cart.items.where((item) => item.id != itemId).toList();
+      final updatedCart = CartModel(
+        id: currentState.cart.id,
+        userId: currentState.cart.userId,
+        itemsCount: updatedItems.length,
+        items: updatedItems,
+        totalAmount: updatedItems.fold(0, (sum, item) => sum + item.subtotal),
+      );
+      _cachedCart = updatedCart;
+      emit(CartLoaded(cart: updatedCart));
+    }
+
     try {
       final token = await _getToken();
       if (token == null) return;
 
-      await _dio.delete("$_baseUrl/items/$itemId", options: _authOptions(token));
+      final response = await _dio.delete("$_baseUrl/items/$itemId", options: _authOptions(token));
 
-      await getCart();
+      if (response.statusCode == 200 || response.statusCode == 204) {
+        await getCart(refresh: true, showLoading: false);
+      } else {
+        if (previousCart != null) {
+          _cachedCart = previousCart;
+          emit(CartLoaded(cart: previousCart));
+        }
+        emit(CartFailure(errorMessage: 'فشل في حذف المنتج من السلة'));
+      }
     } catch (e) {
+      if (previousCart != null) {
+        _cachedCart = previousCart;
+        emit(CartLoaded(cart: previousCart));
+      }
       emit(CartFailure(errorMessage: e.toString()));
+    }
+  }
+
+  Future<void> removeFromCartByProductId(int productId) async {
+    if (_cachedCart == null) {
+      await getCart();
+    }
+    
+    if (_cachedCart == null) return;
+
+    try {
+      final itemToRemove = _cachedCart!.items.firstWhere(
+        (item) => item.productId == productId,
+      );
+      await removeCartItem(itemToRemove.id);
+    } catch (e) {
+      // Item not found
     }
   }
 
@@ -109,7 +165,8 @@ class CartCubit extends Cubit<CartState> {
 
       await _dio.delete("$_baseUrl/clear", options: _authOptions(token));
 
-      emit(CartLoaded(cart: CartModel.empty()));
+      _cachedCart = CartModel.empty();
+      emit(CartLoaded(cart: _cachedCart!));
     } catch (e) {
       emit(CartFailure(errorMessage: e.toString()));
     }
