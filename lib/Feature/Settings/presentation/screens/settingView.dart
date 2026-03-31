@@ -3,6 +3,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:tasteify/Core/utils/appText.dart';
 import 'package:tasteify/Core/utils/colors.dart';
 import 'package:tasteify/Core/widgets/custAppBaar.dart';
+import 'package:tasteify/Feature/Profile/Presentation/Screens/ProfileView.dart';
 import 'package:tasteify/Feature/Settings/presentation/Widgets/setting_item.dart';
 
 class SettingView extends StatefulWidget {
@@ -32,7 +33,10 @@ class _SettingViewState extends State<SettingView> {
                 SettingItem(
                   icon: Icons.person_outline,
                   title: 'الملف الشخصي',
-                  onTap: () {},
+                  onTap: () {
+                    Navigator.push(context,
+                        MaterialPageRoute(builder: (context) => const ProfileView()));
+                  },
                 ),
                 SettingItem(
                   icon: Icons.payment_outlined,
@@ -103,7 +107,8 @@ class _SettingViewState extends State<SettingView> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Padding(
-              padding: EdgeInsets.only(left: 16.w, right: 16.w, top: 16.h, bottom: 8.h),
+              padding: EdgeInsets.only(
+                  left: 16.w, right: 16.w, top: 16.h, bottom: 8.h),
               child: Text(
                 title,
                 style: AppTextStyles.bodyStyle.copyWith(
