@@ -58,12 +58,13 @@ class CartCubit extends Cubit<CartState> {
       );
 
       if (response.statusCode == 200) {
+        emit(AddToCartSuccess());
         emit(CartLoaded(cart: CartModel.fromJson(response.data)));
       } else {
-        emit(CartFailure(errorMessage: 'Error: ${response.statusCode}'));
+        emit(AddToCartFailure(errorMessage: 'حدث خطأ المنتج متضافش ف السلة'));
       }
     } catch (e) {
-      emit(CartFailure(errorMessage: e.toString()));
+      emit(AddToCartFailure(errorMessage: 'حدث خطأ المنتج متضافش ف السلة'));
     }
   }
 
@@ -81,7 +82,7 @@ class CartCubit extends Cubit<CartState> {
       if (response.statusCode == 200) {
         emit(CartLoaded(cart: CartModel.fromJson(response.data)));
       } else {
-        emit(CartFailure(errorMessage: 'Error: ${response.statusCode}'));
+        emit(CartFailure(errorMessage: 'حدث خطأ في تحديث الكمية'));
       }
     } catch (e) {
       emit(CartFailure(errorMessage: e.toString()));

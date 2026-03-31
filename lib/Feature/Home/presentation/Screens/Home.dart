@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:tasteify/Core/widgets/SearchField.dart';
+import 'package:tasteify/Feature/Cart/ViewModel/cubit/cart_cubit.dart';
 import 'package:tasteify/Feature/Categories/ViewModel/cubit/categories_cubit.dart';
+import 'package:tasteify/Feature/Favourite/ViewModel/Cubit/fav_cubit.dart';
 import 'package:tasteify/Feature/Home/presentation/Widgets/HomeHeader.dart';
 import 'package:tasteify/Feature/Home/presentation/Widgets/PromoBanner.dart';
 import 'package:tasteify/Feature/Home/presentation/Widgets/CategoriesSection.dart';
@@ -21,6 +23,8 @@ class _HomeScreenState extends State<HomeScreen> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       context.read<CategoriesCubit>().FetchCat();
+      context.read<FavCubit>().getFav();
+      context.read<CartCubit>().getCart();
     });
   }
 

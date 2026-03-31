@@ -8,7 +8,14 @@ part 'categories_state.dart';
 class CategoriesCubit extends Cubit<CategoriesState> {
   CategoriesCubit() : super(CategoriesInitial());
 
-  Future<void> FetchCat() async {
+  List<Category>? _cachedCategories;
+
+  Future<void> FetchCat({bool refresh = false}) async {
+    if (_cachedCategories != null && !refresh) {
+      emit(CategoriesSuccess(_cachedCategories!));
+      return;
+    }
+
     emit(CategoriesLoading());
     try {
       final response = await Dio().get(
@@ -26,6 +33,8 @@ class CategoriesCubit extends Cubit<CategoriesState> {
         final categories = list
             .map((e) => Category.fromJson(e))
             .toList();
+        
+        _cachedCategories = categories;
         emit(CategoriesSuccess(categories));
       } else {
         emit(CategoriesFailure(error: 'فشل في تحميل الفئات'));

@@ -92,7 +92,6 @@ class CartItem {
     );
   }
 
-  // السعر الفعلي للعنصر
   double get finalPrice => discountedPrice ?? price;
 
 }

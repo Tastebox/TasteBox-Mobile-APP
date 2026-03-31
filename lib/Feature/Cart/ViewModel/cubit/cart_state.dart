@@ -12,6 +12,13 @@ final class CartLoaded extends CartState {
   CartLoaded({required this.cart});
 }
 
+final class AddToCartSuccess extends CartState {} 
+
+final class AddToCartFailure extends CartState {
+  final String errorMessage;
+  AddToCartFailure({required this.errorMessage});
+}
+
 final class CartCountLoaded extends CartState {
   final int count;
   CartCountLoaded({required this.count});

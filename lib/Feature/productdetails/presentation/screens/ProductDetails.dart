@@ -40,344 +40,358 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.white,
-      body: BlocBuilder<ProductDetailsCubit, ProductDetailsState>(
-        builder: (context, state) {
-          if (state is ProductDetailLoading) {
-            return Center(
-              child: CircularProgressIndicator(
-                color: AppColors.primaryRed,
+      body: BlocListener<CartCubit, CartState>(
+        listenWhen: (previous, current) => 
+            current is AddToCartSuccess || current is CartFailure,
+        listener: (context, state) {
+          if (state is AddToCartSuccess) {
+            ScaffoldMessenger.of(context).hideCurrentSnackBar();
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(
+                content: Text('تمت الإضافة للسلة بنجاح'),
+                backgroundColor: Colors.green,
+                duration: Duration(seconds: 1),
               ),
             );
-          } else if (state is ProductDetailSuccess) {
-            final product = state.product;
-
-            return CustomScrollView(
-              slivers: [
-                // App Bar with Image
-                SliverAppBar(
-                  expandedHeight: 300.h,
-                  pinned: true,
-                  backgroundColor: AppColors.primaryRed,
-                  leading: IconButton(
-                    icon: const Icon(Icons.arrow_back, color: Colors.white),
-                    onPressed: () => Navigator.pop(context),
-                  ),
-                  actions: [
-                    BlocBuilder<FavCubit, FavState>(
-                      builder: (context, favState) {
-                        bool isFavorite = false;
-                        if (favState is FavLoaded) {
-                          isFavorite = favState.favProduct.any((p) => p.id == product.id);
-                        }
-                        return IconButton(
-                          icon: Icon(
-                            isFavorite ? Icons.favorite : Icons.favorite_border,
-                            color: isFavorite ? Colors.red : Colors.white,
-                          ),
-                          onPressed: () {
-                            if (isFavorite) {
-                              context.read<FavCubit>().removeFromFav(product.id);
-                            } else {
-                              context.read<FavCubit>().addToFav(product.id);
-                            }
-                          },
-                        );
-                      },
-                    ),
-                    IconButton(
-                      icon: const Icon(Icons.share, color: Colors.white),
-                      onPressed: () {
-                        // Share product
-                      },
-                    ),
-                  ],
-                  flexibleSpace: FlexibleSpaceBar(
-                    background: Stack(
-                      fit: StackFit.expand,
-                      children: [
-                        Image.network(
-                          product.imageUrl,
-                          fit: BoxFit.cover,
-                          errorBuilder: (context, error, stackTrace) {
-                            return Container(
-                              color: Colors.grey[200],
-                              child: Icon(
-                                Icons.image_not_supported,
-                                size: 100.sp,
-                                color: Colors.grey,
-                              ),
-                            );
-                          },
-                        ),
-                        Container(
-                          decoration: BoxDecoration(
-                            gradient: LinearGradient(
-                              begin: Alignment.topCenter,
-                              end: Alignment.bottomCenter,
-                              colors: [
-                                Colors.transparent,
-                                Colors.black.withOpacity(0.3),
-                              ],
-                            ),
-                          ),
-                        ),
-                        if (product.discountPercentage != null)
-                          Positioned(
-                            top: 60.h,
-                            right: 16.w,
-                            child: Container(
-                              padding: EdgeInsets.symmetric(
-                                horizontal: 12.w,
-                                vertical: 6.h,
-                              ),
-                              decoration: BoxDecoration(
-                                color: const Color(0xFFFFA500),
-                                borderRadius: BorderRadius.circular(20.r),
-                              ),
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Icon(
-                                    CupertinoIcons.tag_fill,
-                                    size: 14.sp,
-                                    color: Colors.white,
-                                  ),
-                                  SizedBox(width: 4.w),
-                                  Text(
-                                    product.discountPercentage!,
-                                    style: TextStyle(
-                                      fontSize: 12.sp,
-                                      fontWeight: FontWeight.bold,
-                                      color: Colors.white,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ),
-                      ],
-                    ),
-                  ),
-                ),
-
-                // Product Details
-                SliverToBoxAdapter(
-                  child: Padding(
-                    padding: EdgeInsets.all(16.w),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        // Product Name
-                        Text(
-                          product.name,
-                          style: AppTextStyles.titleStyle.copyWith(
-                            fontSize: 22.sp,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                        SizedBox(height: 8.h),
-
-                        // Stock Status
-                        Row(
-                          children: [
-                            Container(
-                              width: 8.w,
-                              height: 8.h,
-                              decoration: BoxDecoration(
-                                color: product.quantityInStock > 0
-                                    ? Colors.green
-                                    : Colors.red,
-                                shape: BoxShape.circle,
-                              ),
-                            ),
-                            SizedBox(width: 6.w),
-                            Text(
-                              product.quantityInStock > 0
-                                  ? 'متوفر في المخزن (${product.quantityInStock})'
-                                  : 'غير متوفر',
-                              style: TextStyle(
-                                fontSize: 14.sp,
-                                color: product.quantityInStock > 0
-                                    ? Colors.green
-                                    : Colors.red,
-                                fontWeight: FontWeight.w500,
-                              ),
-                            ),
-                          ],
-                        ),
-                        SizedBox(height: 16.h),
-
-                        // Price Section
-                        Container(
-                          padding: EdgeInsets.all(16.w),
-                          decoration: BoxDecoration(
-                            color: Colors.grey[100],
-                            borderRadius: BorderRadius.circular(12.r),
-                          ),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    'السعر',
-                                    style: TextStyle(
-                                      fontSize: 14.sp,
-                                      color: Colors.grey[600],
-                                    ),
-                                  ),
-                                  SizedBox(height: 4.h),
-                                  Row(
-                                    children: [
-                                      Text(
-                                        '${product.finalPrice.toStringAsFixed(0)} جنيه',
-                                        style: TextStyle(
-                                          fontSize: 24.sp,
-                                          fontWeight: FontWeight.bold,
-                                          color: AppColors.primaryRed,
-                                        ),
-                                      ),
-                                      if (product.isWeighedProduct)
-                                        Text(
-                                          ' / ${product.unitSymbol}',
-                                          style: TextStyle(
-                                            fontSize: 16.sp,
-                                            color: Colors.grey[600],
-                                          ),
-                                        ),
-                                    ],
-                                  ),
-                                  if (product.discountedPrice != null)
-                                    Text(
-                                      '${product.unitPrice.toStringAsFixed(0)} جنيه',
-                                      style: TextStyle(
-                                        fontSize: 14.sp,
-                                        color: Colors.grey,
-                                        decoration: TextDecoration.lineThrough,
-                                      ),
-                                    ),
-                                ],
-                              ),
-                              if (product.isWeighedProduct)
-                                Container(
-                                  padding: EdgeInsets.symmetric(
-                                    horizontal: 12.w,
-                                    vertical: 6.h,
-                                  ),
-                                  decoration: BoxDecoration(
-                                    color: AppColors.primaryRed.withOpacity(0.1),
-                                    borderRadius: BorderRadius.circular(8.r),
-                                  ),
-                                  child: Row(
-                                    children: [
-                                      Icon(
-                                        Icons.scale,
-                                        size: 16.sp,
-                                        color: AppColors.primaryRed,
-                                      ),
-                                      SizedBox(width: 4.w),
-                                      Text(
-                                        'بالوزن',
-                                        style: TextStyle(
-                                          fontSize: 12.sp,
-                                          color: AppColors.primaryRed,
-                                          fontWeight: FontWeight.bold,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                            ],
-                          ),
-                        ),
-                        SizedBox(height: 20.h),
-
-                        // Description
-                        Text(
-                          'الوصف',
-                          style: AppTextStyles.subtitleStyle.copyWith(
-                            fontSize: 18.sp,
-                          ),
-                        ),
-                        SizedBox(height: 8.h),
-                        Text(
-                          product.description,
-                          style: TextStyle(
-                            fontSize: 14.sp,
-                            color: Colors.grey[700],
-                            height: 1.5,
-                          ),
-                        ),
-                        SizedBox(height: 20.h),
-
-                        // Product Info
-                        _buildInfoCard(
-                          'معلومات المنتج',
-                          [
-                            _buildInfoRow('الوحدة', product.unitName),
-                            _buildInfoRow('الرمز', product.unitSymbol),
-                            _buildInfoRow(
-                              'الحد الأدنى للطلب',
-                              '${product.minOrderQty} ${product.unitSymbol}',
-                            ),
-                            _buildInfoRow(
-                              'الحد الأقصى للطلب',
-                              '${product.maxOrderQty} ${product.unitSymbol}',
-                            ),
-                          ],
-                        ),
-                        SizedBox(height: 100.h), // Space for bottom bar
-                      ],
-                    ),
-                  ),
-                ),
-              ],
-            );
-          } else if (state is ProductDetailFailure) {
-            return Center(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(
-                    Icons.error_outline,
-                    size: 60.sp,
-                    color: Colors.red,
-                  ),
-                  SizedBox(height: 16.h),
-                  Text(
-                    'حدث خطأ في تحميل التفاصيل',
-                    style: TextStyle(fontSize: 16.sp),
-                  ),
-                  SizedBox(height: 8.h),
-                  Text(
-                    state.error,
-                    style: TextStyle(
-                      fontSize: 12.sp,
-                      color: Colors.grey,
-                    ),
-                    textAlign: TextAlign.center,
-                  ),
-                  SizedBox(height: 16.h),
-                  ElevatedButton(
-                    onPressed: () {
-                      context.read<ProductDetailsCubit>().fetchProductDetails(
-                        widget.categoryId,
-                        widget.productId,
-                      );
-                    },
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.primaryRed,
-                      foregroundColor: Colors.white,
-                    ),
-                    child: const Text('إعادة المحاولة'),
-                  ),
-                ],
+          } else if (state is CartFailure) {
+            ScaffoldMessenger.of(context).hideCurrentSnackBar();
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(
+                content: Text('حدث خطأ المنتج متضافش ف السلة'),
+                backgroundColor: Colors.red,
+                duration: Duration(seconds: 2),
               ),
             );
           }
-          return const SizedBox();
         },
+        child: BlocBuilder<ProductDetailsCubit, ProductDetailsState>(
+          builder: (context, state) {
+            if (state is ProductDetailLoading) {
+              return Center(
+                child: CircularProgressIndicator(
+                  color: AppColors.primaryRed,
+                ),
+              );
+            } else if (state is ProductDetailSuccess) {
+              final product = state.product;
+
+              return CustomScrollView(
+                slivers: [
+                  SliverAppBar(
+                    expandedHeight: 300.h,
+                    pinned: true,
+                    backgroundColor: AppColors.primaryRed,
+                    leading: IconButton(
+                      icon: const Icon(Icons.arrow_back, color: Colors.white),
+                      onPressed: () => Navigator.pop(context),
+                    ),
+                    actions: [
+                      BlocBuilder<FavCubit, FavState>(
+                        builder: (context, favState) {
+                          bool isFavorite = false;
+                          if (favState is FavLoaded) {
+                            isFavorite = favState.favProduct.any((p) => p.id == product.id);
+                          }
+                          return IconButton(
+                            icon: Icon(
+                              isFavorite ? Icons.favorite : Icons.favorite_border,
+                              color: isFavorite ? Colors.red : Colors.white,
+                            ),
+                            onPressed: () {
+                              if (isFavorite) {
+                                context.read<FavCubit>().removeFromFav(product.id);
+                              } else {
+                                context.read<FavCubit>().addToFav(product.id);
+                              }
+                            },
+                          );
+                        },
+                      ),
+                    ],
+                    flexibleSpace: FlexibleSpaceBar(
+                      background: Stack(
+                        fit: StackFit.expand,
+                        children: [
+                          Image.network(
+                            product.imageUrl,
+                            fit: BoxFit.cover,
+                            errorBuilder: (context, error, stackTrace) {
+                              return Container(
+                                color: Colors.grey[200],
+                                child: Icon(
+                                  Icons.image_not_supported,
+                                  size: 100.sp,
+                                  color: Colors.grey,
+                                ),
+                              );
+                            },
+                          ),
+                          Container(
+                            decoration: BoxDecoration(
+                              gradient: LinearGradient(
+                                begin: Alignment.topCenter,
+                                end: Alignment.bottomCenter,
+                                colors: [
+                                  Colors.transparent,
+                                  Colors.black.withOpacity(0.3),
+                                ],
+                              ),
+                            ),
+                          ),
+                          if (product.discountPercentage != null)
+                            Positioned(
+                              top: 60.h,
+                              right: 16.w,
+                              child: Container(
+                                padding: EdgeInsets.symmetric(
+                                  horizontal: 12.w,
+                                  vertical: 6.h,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: const Color(0xFFFFA500),
+                                  borderRadius: BorderRadius.circular(20.r),
+                                ),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Icon(
+                                      CupertinoIcons.tag_fill,
+                                      size: 14.sp,
+                                      color: Colors.white,
+                                    ),
+                                    SizedBox(width: 4.w),
+                                    Text(
+                                      product.discountPercentage!,
+                                      style: TextStyle(
+                                        fontSize: 12.sp,
+                                        fontWeight: FontWeight.bold,
+                                        color: Colors.white,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                  ),
+
+                  SliverToBoxAdapter(
+                    child: Padding(
+                      padding: EdgeInsets.all(16.w),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            product.name,
+                            style: AppTextStyles.titleStyle.copyWith(
+                              fontSize: 22.sp,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                          SizedBox(height: 8.h),
+
+                          Row(
+                            children: [
+                              Container(
+                                width: 8.w,
+                                height: 8.h,
+                                decoration: BoxDecoration(
+                                  color: product.quantityInStock > 0
+                                      ? Colors.green
+                                      : Colors.red,
+                                  shape: BoxShape.circle,
+                                ),
+                              ),
+                              SizedBox(width: 6.w),
+                              Text(
+                                product.quantityInStock > 0
+                                    ? 'متوفر في المخزن (${product.quantityInStock})'
+                                    : 'غير متوفر',
+                                style: TextStyle(
+                                  fontSize: 14.sp,
+                                  color: product.quantityInStock > 0
+                                      ? Colors.green
+                                      : Colors.red,
+                                  fontWeight: FontWeight.w500,
+                                ),
+                              ),
+                            ],
+                          ),
+                          SizedBox(height: 16.h),
+
+                          Container(
+                            padding: EdgeInsets.all(16.w),
+                            decoration: BoxDecoration(
+                              color: Colors.grey[100],
+                              borderRadius: BorderRadius.circular(12.r),
+                            ),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      'السعر',
+                                      style: TextStyle(
+                                        fontSize: 14.sp,
+                                        color: Colors.grey[600],
+                                      ),
+                                    ),
+                                    SizedBox(height: 4.h),
+                                    Row(
+                                      children: [
+                                        Text(
+                                          '${product.finalPrice.toStringAsFixed(0)} جنيه',
+                                          style: TextStyle(
+                                            fontSize: 24.sp,
+                                            fontWeight: FontWeight.bold,
+                                            color: AppColors.primaryRed,
+                                          ),
+                                        ),
+                                        if (product.isWeighedProduct)
+                                          Text(
+                                            ' / ${product.unitSymbol}',
+                                            style: TextStyle(
+                                              fontSize: 16.sp,
+                                              color: Colors.grey[600],
+                                            ),
+                                          ),
+                                      ],
+                                    ),
+                                    if (product.discountedPrice != null)
+                                      Text(
+                                        '${product.unitPrice.toStringAsFixed(0)} جنيه',
+                                        style: TextStyle(
+                                          fontSize: 14.sp,
+                                          color: Colors.grey,
+                                          decoration: TextDecoration.lineThrough,
+                                        ),
+                                      ),
+                                  ],
+                                ),
+                                if (product.isWeighedProduct)
+                                  Container(
+                                    padding: EdgeInsets.symmetric(
+                                      horizontal: 12.w,
+                                      vertical: 6.h,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: AppColors.primaryRed.withOpacity(0.1),
+                                      borderRadius: BorderRadius.circular(8.r),
+                                    ),
+                                    child: Row(
+                                      children: [
+                                        Icon(
+                                          Icons.scale,
+                                          size: 16.sp,
+                                          color: AppColors.primaryRed,
+                                        ),
+                                        SizedBox(width: 4.w),
+                                        Text(
+                                          'بالوزن',
+                                          style: TextStyle(
+                                            fontSize: 12.sp,
+                                            color: AppColors.primaryRed,
+                                            fontWeight: FontWeight.bold,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                              ],
+                            ),
+                          ),
+                          SizedBox(height: 20.h),
+
+                          // Description
+                          Text(
+                            'الوصف',
+                            style: AppTextStyles.subtitleStyle.copyWith(
+                              fontSize: 18.sp,
+                            ),
+                          ),
+                          SizedBox(height: 8.h),
+                          Text(
+                            product.description,
+                            style: TextStyle(
+                              fontSize: 14.sp,
+                              color: Colors.grey[700],
+                              height: 1.5,
+                            ),
+                          ),
+                          SizedBox(height: 20.h),
+
+                          // Product Info
+                          _buildInfoCard(
+                            'معلومات المنتج',
+                            [
+                              _buildInfoRow('الوحدة', product.unitName),
+                              _buildInfoRow('الرمز', product.unitSymbol),
+                              _buildInfoRow(
+                                'الحد الأدنى للطلب',
+                                '${product.minOrderQty} ${product.unitSymbol}',
+                              ),
+                              _buildInfoRow(
+                                'الحد الأقصى للطلب',
+                                '${product.maxOrderQty} ${product.unitSymbol}',
+                              ),
+                            ],
+                          ),
+                          SizedBox(height: 100.h),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+              );
+            } else if (state is ProductDetailFailure) {
+              return Center(
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Icon(
+                      Icons.error_outline,
+                      size: 60.sp,
+                      color: Colors.red,
+                    ),
+                    SizedBox(height: 16.h),
+                    Text(
+                      'حدث خطأ في تحميل التفاصيل',
+                      style: TextStyle(fontSize: 16.sp),
+                    ),
+                    SizedBox(height: 8.h),
+                    Text(
+                      state.error,
+                      style: TextStyle(
+                        fontSize: 12.sp,
+                        color: Colors.grey,
+                      ),
+                      textAlign: TextAlign.center,
+                    ),
+                    SizedBox(height: 16.h),
+                    ElevatedButton(
+                      onPressed: () {
+                        context.read<ProductDetailsCubit>().fetchProductDetails(
+                          widget.categoryId,
+                          widget.productId,
+                        );
+                      },
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AppColors.primaryRed,
+                        foregroundColor: Colors.white,
+                      ),
+                      child: const Text('إعادة المحاولة'),
+                    ),
+                  ],
+                ),
+              );
+            }
+            return const SizedBox();
+          },
+        ),
       ),
       bottomNavigationBar: BlocBuilder<ProductDetailsCubit, ProductDetailsState>(
         builder: (context, detailState) {
@@ -405,7 +419,6 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                   child: SafeArea(
                     child: Row(
                       children: [
-                        // Quantity Selector
                         Container(
                           decoration: BoxDecoration(
                             border: Border.all(color: Colors.grey[300]!),
@@ -450,21 +463,11 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                         ),
                         SizedBox(width: 12.w),
 
-                        // Add to Cart Button
                         Expanded(
                           child: ElevatedButton(
                             onPressed: (product.quantityInStock > 0 && !isInCart)
                                 ? () {
                               context.read<CartCubit>().addToCart(product.id, quantity.toDouble());
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(
-                                  content: Text(
-                                    'تم إضافة $quantity ${product.unitSymbol} من ${product.name} للسلة',
-                                  ),
-                                  backgroundColor: AppColors.primaryRed,
-                                  duration: const Duration(seconds: 2),
-                                ),
-                              );
                             }
                                 : null,
                             style: ElevatedButton.styleFrom(

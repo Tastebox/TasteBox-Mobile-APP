@@ -28,12 +28,12 @@ class FavCubit extends Cubit<FavState> {
     },
   );
 
-  Future<void> getFav() async {
+  Future<void> getFav({bool showLoading = true}) async {
     try {
       final token = await _getToken();
       if (token == null) return;
 
-      emit(FavLoading());
+      if (showLoading) emit(FavLoading());
 
       final response = await _dio.get(
         _baseUrl,
@@ -63,13 +63,22 @@ class FavCubit extends Cubit<FavState> {
         options: _authOptions(token),
       );
 
-      await getFav();
+      await getFav(showLoading: false);
     } catch (e) {
       emit(FavFailure(errorMessage: e.toString()));
     }
   }
 
   Future<void> removeFromFav(int productId) async {
+    final currentState = state;
+    List<FavProduct>? previousList;
+    
+    if (currentState is FavLoaded) {
+      previousList = List.from(currentState.favProduct);
+      final updatedList = currentState.favProduct.where((p) => p.id != productId).toList();
+      emit(FavLoaded(favProduct: updatedList));
+    }
+
     try {
       final token = await _getToken();
       if (token == null) return;
@@ -79,9 +88,12 @@ class FavCubit extends Cubit<FavState> {
         options: _authOptions(token),
       );
 
-      await getFav();
+      await getFav(showLoading: false);
     } catch (e) {
-      emit(FavFailure(errorMessage: e.toString()));
+      if (previousList != null) {
+        emit(FavLoaded(favProduct: previousList));
+      }
+      emit(FavFailure(errorMessage: "فشل في إزالة المنتج من المفضلة"));
     }
   }
 
