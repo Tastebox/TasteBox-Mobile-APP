@@ -102,7 +102,6 @@ class CartCubit extends Cubit<CartState> {
     final currentState = state;
     CartModel? previousCart;
 
-    // Optimistic UI Update
     if (currentState is CartLoaded) {
       previousCart = currentState.cart;
       final updatedItems = currentState.cart.items.where((item) => item.id != itemId).toList();
