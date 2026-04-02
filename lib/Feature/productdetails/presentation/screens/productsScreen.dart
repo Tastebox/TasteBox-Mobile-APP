@@ -149,7 +149,11 @@ class _ProductsScreenState extends State<ProductsScreen> {
                                       isFavorite: isFavorite,
                                       isInCart: isInCart,
                                       onAddPressed: () {
-                                        context.read<CartCubit>().addToCart(product.id, 1);
+                                        if (isInCart) {
+                                          context.read<CartCubit>().removeFromCartByProductId(product.id);
+                                        } else {
+                                          context.read<CartCubit>().addToCart(product.id, 1);
+                                        }
                                       },
                                       onFavoritePressed: () {
                                         if (isFavorite) {

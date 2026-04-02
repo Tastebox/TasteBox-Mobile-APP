@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:tasteify/Core/utils/colors.dart';
 
-class ProductCard extends StatelessWidget {
+class ProductCard extends StatefulWidget {
   final String imagePath;
   final String productName;
   final String price;
@@ -28,6 +28,47 @@ class ProductCard extends StatelessWidget {
     this.isFavorite = false,
     this.isInCart = false,
   });
+
+  @override
+  State<ProductCard> createState() => _ProductCardState();
+}
+
+class _ProductCardState extends State<ProductCard>
+    with SingleTickerProviderStateMixin {
+  late AnimationController _favController;
+  late Animation<double> _favScale;
+
+  @override
+  void initState() {
+    super.initState();
+    _favController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 300),
+    );
+    _favScale = TweenSequence([
+      TweenSequenceItem(
+        tween: Tween<double>(begin: 1.0, end: 1.4)
+            .chain(CurveTween(curve: Curves.easeOut)),
+        weight: 50,
+      ),
+      TweenSequenceItem(
+        tween: Tween<double>(begin: 1.4, end: 1.0)
+            .chain(CurveTween(curve: Curves.easeIn)),
+        weight: 50,
+      ),
+    ]).animate(_favController);
+  }
+
+  @override
+  void dispose() {
+    _favController.dispose();
+    super.dispose();
+  }
+
+  void _handleFav() {
+    _favController.forward(from: 0);
+    widget.onFavoritePressed?.call();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -61,7 +102,7 @@ class ProductCard extends StatelessWidget {
                     topRight: Radius.circular(12.r),
                   ),
                   child: Image.network(
-                    imagePath,
+                    widget.imagePath,
                     width: double.infinity,
                     fit: BoxFit.cover,
                     errorBuilder: (context, error, stackTrace) {
@@ -76,36 +117,32 @@ class ProductCard extends StatelessWidget {
                     loadingBuilder: (context, child, loadingProgress) {
                       if (loadingProgress == null) return child;
                       return Center(
-                        child: CupertinoActivityIndicator(
-                          radius: 10.r,
-                        ),
+                        child: CupertinoActivityIndicator(radius: 10.r),
                       );
                     },
                   ),
                 ),
               ),
 
-              if (discount != null && discount!.isNotEmpty)
+              if (widget.discount != null && widget.discount!.isNotEmpty)
                 Positioned(
                   top: 6.h,
                   left: 6.w,
                   child: Container(
-                    padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 4.h),
+                    padding: EdgeInsets.symmetric(
+                        horizontal: 8.w, vertical: 4.h),
                     decoration: BoxDecoration(
-                      color:AppColors.darkerRed.withOpacity(0.8),
+                      color: AppColors.darkerRed.withOpacity(0.8),
                       borderRadius: BorderRadius.circular(20.r),
                     ),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Icon(
-                          CupertinoIcons.tag_fill,
-                          size: 10.sp,
-                          color: CupertinoColors.white,
-                        ),
+                        Icon(CupertinoIcons.tag_fill,
+                            size: 10.sp, color: CupertinoColors.white),
                         SizedBox(width: 3.w),
                         Text(
-                          discount!,
+                          widget.discount!,
                           style: TextStyle(
                             fontSize: 10.sp,
                             fontWeight: FontWeight.bold,
@@ -121,22 +158,23 @@ class ProductCard extends StatelessWidget {
                 top: 6.h,
                 right: 6.w,
                 child: GestureDetector(
-                  onTap: onFavoritePressed,
-                  child: Container(
-                    width: 28.w,
-                    height: 28.h,
-                    decoration: BoxDecoration(
-                      color: CupertinoColors.white,
-                      shape: BoxShape.circle,
-                    ),
-                    child: Icon(
-                      isFavorite
-                          ? CupertinoIcons.heart_fill
-                          : CupertinoIcons.heart,
-                      size: 14.sp,
-                      color: isFavorite
-                          ? const Color(0xFFB91C1C)
-                          : CupertinoColors.black,
+                  onTap: _handleFav,
+                  child: ScaleTransition(
+                    scale: _favScale,
+                    child: AnimatedSwitcher(
+                      duration: const Duration(milliseconds: 250),
+                      transitionBuilder: (child, anim) =>
+                          ScaleTransition(scale: anim, child: child),
+                      child: Icon(
+                        widget.isFavorite
+                            ? CupertinoIcons.heart_fill
+                            : CupertinoIcons.heart,
+                        key: ValueKey(widget.isFavorite),
+                        size: 22.sp,
+                        color: widget.isFavorite
+                            ? const Color(0xFFB91C1C)
+                            : Colors.white,
+                      ),
                     ),
                   ),
                 ),
@@ -151,7 +189,7 @@ class ProductCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  productName,
+                  widget.productName,
                   style: TextStyle(
                     fontSize: 16.sp,
                     fontWeight: FontWeight.bold,
@@ -178,18 +216,18 @@ class ProductCard extends StatelessWidget {
                             text: TextSpan(
                               children: [
                                 TextSpan(
-                                  text: price,
+                                  text: widget.price,
                                   style: TextStyle(
                                     fontSize: 13.sp,
                                     fontWeight: FontWeight.bold,
-                                    color:AppColors.darkerRed.withOpacity(0.8),
-
+                                    color: AppColors.darkerRed.withOpacity(0.8),
                                     fontFamily: 'Cairo',
                                   ),
                                 ),
-                                if (isWeighedProduct && unitSymbol.isNotEmpty)
+                                if (widget.isWeighedProduct &&
+                                    widget.unitSymbol.isNotEmpty)
                                   TextSpan(
-                                    text: ' / $unitSymbol',
+                                    text: ' / ${widget.unitSymbol}',
                                     style: TextStyle(
                                       fontSize: 11.sp,
                                       fontWeight: FontWeight.normal,
@@ -205,16 +243,20 @@ class ProductCard extends StatelessWidget {
                     ),
 
                     GestureDetector(
-                      onTap: onAddPressed, // سماح بالضغط للتبديل (Toggle)
+                      onTap: widget.onAddPressed,
                       child: Container(
                         width: 32.w,
                         height: 32.h,
                         decoration: BoxDecoration(
-                          color: isInCart ? Colors.green : AppColors.darkerRed.withOpacity(0.8),
+                          color: widget.isInCart
+                              ? Colors.green
+                              : AppColors.darkerRed.withOpacity(0.8),
                           shape: BoxShape.circle,
                         ),
                         child: Icon(
-                          isInCart ? CupertinoIcons.check_mark : CupertinoIcons.add,
+                          widget.isInCart
+                              ? CupertinoIcons.check_mark
+                              : CupertinoIcons.add,
                           size: 18.sp,
                           color: CupertinoColors.white,
                         ),
