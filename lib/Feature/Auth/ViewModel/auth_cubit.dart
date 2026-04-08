@@ -13,6 +13,8 @@ class AuthCubit extends Cubit<AuthState> {
 
   final GoogleSignIn googleSignIn = GoogleSignIn(
     scopes: ['email', 'profile'],
+    serverClientId:
+    '814009228342-u2drm61p4vk5jr13jgfvri858upq6a34.apps.googleusercontent.com',
   );
 
   Future<void> login(String username, String password) async {
@@ -46,28 +48,38 @@ class AuthCubit extends Cubit<AuthState> {
 
   Future<void> googleSignInMethod() async {
     emit(loginLoading());
+
     try {
+      print(" Start Google Sign-In");
+
+      await googleSignIn.signOut();
+
       final GoogleSignInAccount? account = await googleSignIn.signIn();
+
       if (account == null) {
-        print('تم إلغاء العملية');
+        print(" User cancelled");
+        emit(loginError(error: 'تم إلغاء تسجيل الدخول'));
         return;
       }
+
+      print(" Logged in: ${account.email}");
 
       final GoogleSignInAuthentication auth = await account.authentication;
+
+      print("AccessToken: ${auth.accessToken}");
+      print("IDToken: ${auth.idToken}");
+
       final idToken = auth.idToken;
 
-      print('ID Token: $idToken');
-
       if (idToken == null || idToken.isEmpty) {
-        emit(loginError(error: 'فشل الحصول على رمز المصادقة من Google'));
+        print(" ID Token null → check config");
+        emit(loginError(error: 'Google configuration error'));
         return;
       }
 
-      var response = await Dio().post(
+      final response = await Dio().post(
         '${Constant.baseUrl}authentication/login-google',
-        data: {
-          'idToken': idToken,
-        },
+        data: {'idToken': idToken},
         options: Options(
           headers: {
             'Content-Type': 'application/json',
@@ -76,22 +88,31 @@ class AuthCubit extends Cubit<AuthState> {
         ),
       );
 
+      print(" Status: ${response.statusCode}");
+      print(" Data: ${response.data}");
+
       if (response.statusCode == 200) {
-        LoginResponse loginResponse = LoginResponse.fromJson(response.data);
+        final loginResponse = LoginResponse.fromJson(response.data);
         _saveUserData(loginResponse);
+        print(" Login success");
         emit(loginSuccess(loginResponse: loginResponse));
       } else {
-        emit(loginError(error: 'فشل تسجيل الدخول باستخدام Google'));
+        emit(loginError(error: 'API Error: ${response.statusCode}'));
       }
     } catch (e) {
-      print('Error: $e');
+      print(" Error: $e");
+      await googleSignIn.signOut();
       emit(loginError(error: e.toString()));
     }
   }
+
   void _saveUserData(LoginResponse loginResponse) {
     CacheHelper().saveData(key: 'token', value: loginResponse.token);
-    CacheHelper().saveData(key: 'refreshToken', value: loginResponse.refreshToken);
-    CacheHelper().saveData(key: 'refreshTokenExpiration', value: loginResponse.refreshTokenExpiration);
+    CacheHelper()
+        .saveData(key: 'refreshToken', value: loginResponse.refreshToken);
+    CacheHelper().saveData(
+        key: 'refreshTokenExpiration',
+        value: loginResponse.refreshTokenExpiration);
     CacheHelper().saveData(key: 'id', value: loginResponse.id);
     CacheHelper().saveData(key: 'email', value: loginResponse.email);
     CacheHelper().saveData(key: 'firstName', value: loginResponse.firstName);
