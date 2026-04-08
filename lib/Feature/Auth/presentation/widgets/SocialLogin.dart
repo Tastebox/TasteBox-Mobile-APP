@@ -7,12 +7,14 @@ class SocialLoginButton extends StatelessWidget {
   final IconData icon;
   final String text;
   final Color iconColor;
+  final VoidCallback? onPressed;
 
   const SocialLoginButton({
     super.key,
     required this.icon,
     required this.text,
     required this.iconColor,
+    this.onPressed,
   });
 
   @override
@@ -20,7 +22,7 @@ class SocialLoginButton extends StatelessWidget {
     return SizedBox(
       width: double.infinity,
       child: OutlinedButton(
-        onPressed: () {},
+        onPressed: onPressed,
         style: OutlinedButton.styleFrom(
           side: BorderSide(color: AppColors.greyBorder, width: 1),
           shape: RoundedRectangleBorder(

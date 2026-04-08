@@ -51,7 +51,7 @@ class _LoginFormState extends State<LoginForm> {
             SnackBar(
               backgroundColor: AppColors.primaryRed,
                 content: Text(
-                'احد المدخلات خطأ حاول مرة اخرى',
+                'حدث خطأ في تسجيل الدخول',
                 style: AppTextStyles.bodyStyle.copyWith(
                   color: AppColors.white,
                 ),
@@ -113,10 +113,13 @@ class _LoginFormState extends State<LoginForm> {
                   OrDivider(),
                   SizedBox(height: 18.h),
 
-                  const SocialLoginButton(
+                  SocialLoginButton(
                     icon: Icons.g_mobiledata,
                     text: 'تابع باستخدام جوجل',
                     iconColor: Colors.red,
+                    onPressed: () {
+                      context.read<AuthCubit>().googleSignInMethod();
+                    },
                   ),
 
                   SizedBox(height: 20.h),

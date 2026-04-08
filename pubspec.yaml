@@ -5,7 +5,7 @@ publish_to: 'none'
 version: 1.0.0+1
 
 environment:
-  sdk: ^3.8.1
+  sdk: ^3.5.0
 
 dependencies:
   flutter:
@@ -20,7 +20,7 @@ dependencies:
   curved_labeled_navigation_bar: ^2.0.6
   intl: ^0.20.2
   dio: ^5.9.0
-
+  google_sign_in: ^6.1.0
 dev_dependencies:
   flutter_test:
     sdk: flutter
