@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:tasteify/Core/cache/cache_helper.dart';
 import 'package:tasteify/Core/utils/appText.dart';
 import 'package:tasteify/Core/utils/colors.dart';
 import 'package:tasteify/Core/widgets/custAppBaar.dart';
+import 'package:tasteify/Feature/Auth/presentation/Screens/Login.dart';
 import 'package:tasteify/Feature/Profile/Presentation/Screens/ProfileView.dart';
 import 'package:tasteify/Feature/Settings/presentation/Widgets/setting_item.dart';
 
@@ -62,11 +64,6 @@ class _SettingViewState extends State<SettingView> {
                     },
                   ),
                 ),
-                SettingItem(
-                  icon: Icons.language_outlined,
-                  title: 'اللغة',
-                  onTap: () {},
-                ),
               ],
             ),
             SizedBox(height: 20.h),
@@ -84,6 +81,25 @@ class _SettingViewState extends State<SettingView> {
                 SettingItem(
                   title: 'الشروط والاحكام',
                   onTap: () {},
+                ),
+                SettingItem(
+                  icon: Icons.logout,
+                  title: 'تسجيل الخروج',
+                    onTap: () {
+
+                      CacheHelper().removeData(key: 'token');
+                      CacheHelper().removeData(key: 'refreshToken');
+                      CacheHelper().removeData(key: 'refreshTokenExpiration');
+                      CacheHelper().removeData(key: 'id');
+                      CacheHelper().removeData(key: 'email');
+                      CacheHelper().removeData(key: 'firstName');
+                      CacheHelper().removeData(key: 'lastName');
+                      Navigator.pushAndRemoveUntil(
+                        context,
+                        MaterialPageRoute(builder: (context) => LoginScreen()),
+                            (route) => false,
+                      );
+                    }
                 ),
               ],
             ),
