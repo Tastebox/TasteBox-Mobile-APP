@@ -73,7 +73,6 @@ class _ProfileViewState extends State<ProfileView> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xffF6F6F6),
       appBar: const CustomAppBar(
         title: 'الملف الشخصي',
         showBackButton: true,

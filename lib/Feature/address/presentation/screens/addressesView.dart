@@ -150,7 +150,6 @@ class _AddressesViewState extends State<AddressesView> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.lightGrey,
       appBar: const CustomAppBar(
         title: 'العناوين',
         showBackButton: true,

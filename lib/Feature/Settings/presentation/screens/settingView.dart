@@ -50,20 +50,6 @@ class _SettingViewState extends State<SettingView> {
                   title: 'طلباتي',
                   onTap: () {},
                 ),
-                SettingItem(
-                  icon: Icons.notifications_none_outlined,
-                  title: 'اشعارات فورية',
-                  trailing: Switch(
-                    value: _notificationsEnabled,
-                    activeColor: Colors.white,
-                    activeTrackColor: AppColors.primaryRed,
-                    onChanged: (value) {
-                      setState(() {
-                        _notificationsEnabled = value;
-                      });
-                    },
-                  ),
-                ),
               ],
             ),
             SizedBox(height: 20.h),
