@@ -6,6 +6,7 @@ import 'package:tasteify/Core/cache/cache_helper.dart';
 import 'package:tasteify/Feature/Cart/ViewModel/cubit/cart_cubit.dart';
 import 'package:tasteify/Feature/Categories/ViewModel/cubit/categories_cubit.dart';
 import 'package:tasteify/Feature/Favourite/ViewModel/Cubit/fav_cubit.dart';
+import 'package:tasteify/Feature/address/viewModel/cubit/address_cubit.dart';
 import 'package:tasteify/Feature/productdetails/viewmodel/cubit/product_details_cubit.dart';
 import 'package:tasteify/Feature/productdetails/viewmodel/cubit/products_cubit.dart';
 import 'package:tasteify/Feature/splash/splashScreen.dart';
@@ -31,6 +32,7 @@ class MyApp extends StatelessWidget {
           BlocProvider(create: (_) => ProductDetailsCubit()),
           BlocProvider(create: (_) => FavCubit()),
           BlocProvider(create: (_) => CartCubit()),
+          BlocProvider(create: (_) => AddressCubit()),
         ],
         child: MaterialApp(
           debugShowCheckedModeBanner: false,

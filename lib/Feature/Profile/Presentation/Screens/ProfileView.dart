@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:tasteify/Core/cache/cache_helper.dart';
 import 'package:tasteify/Core/utils/appText.dart';
 import 'package:tasteify/Core/utils/colors.dart';
 import 'package:tasteify/Core/widgets/custAppBaar.dart';
 import 'package:tasteify/Feature/address/presentation/screens/addressesView.dart';
+import 'package:tasteify/Feature/address/viewModel/cubit/address_cubit.dart';
 
 class ProfileView extends StatefulWidget {
   const ProfileView({super.key});
@@ -17,7 +19,7 @@ class _ProfileViewState extends State<ProfileView> {
   String fullName = '';
   String email = '';
   String phone = '';
-  String address = '';
+  String defaultAddress = '';
 
   @override
   void initState() {
@@ -28,8 +30,46 @@ class _ProfileViewState extends State<ProfileView> {
 
     fullName = '$firstName $lastName';
     email = CacheHelper().getData(key: 'email') ?? '';
-
     phone = CacheHelper().getData(key: 'phone') ?? '---';
+
+    _loadDefaultAddress();
+  }
+
+  Future<void> _loadDefaultAddress() async {
+    final cubit = context.read<AddressCubit>();
+    await cubit.getAddresses(refresh: true);
+
+    final state = cubit.state;
+    if (state is AddressLoaded) {
+      final addresses = state.addresses;
+      final def = addresses.where((a) => a.isDefault).firstOrNull;
+      if (mounted) {
+        setState(() {
+          defaultAddress = def != null
+              ? '${def.street}، ${def.city}'
+              : addresses.isNotEmpty
+              ? '${addresses.first.street}، ${addresses.first.city}'
+              : 'لا يوجد عنوان افتراضي';
+        });
+      }
+    }
+  }
+
+  Future<void> _openAddresses() async {
+    final cubit = context.read<AddressCubit>();
+
+    await Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => BlocProvider.value(
+          value: cubit,
+          child: const AddressesView(),
+        ),
+      ),
+    );
+
+    // بعد الرجوع نحدث العنوان الافتراضي
+    if (mounted) await _loadDefaultAddress();
   }
 
   @override
@@ -43,7 +83,6 @@ class _ProfileViewState extends State<ProfileView> {
         padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 20.h),
         child: Column(
           children: [
-            /// 🔹 باقي البيانات
             _buildInfoContainer([
               _buildInfoItem(
                 icon: Icons.person_outline,
@@ -66,10 +105,7 @@ class _ProfileViewState extends State<ProfileView> {
 
             SizedBox(height: 16.h),
 
-            _buildAddressItem(
-              context: context,
-              value: address,
-            ),
+            _buildAddressItem(context: context),
 
             SizedBox(height: 40.h),
 
@@ -167,15 +203,10 @@ class _ProfileViewState extends State<ProfileView> {
     );
   }
 
-  Widget _buildAddressItem({
-    required BuildContext context,
-    required String value,
-  }) {
+  Widget _buildAddressItem({required BuildContext context}) {
     return InkWell(
       borderRadius: BorderRadius.circular(16.r),
-      onTap: () {
-        Navigator.push(context, MaterialPageRoute(builder: (context) => AddressesView()));
-      },
+      onTap: _openAddresses,
       child: Container(
         padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 14.h),
         decoration: BoxDecoration(
@@ -211,15 +242,25 @@ class _ProfileViewState extends State<ProfileView> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'العنوان',
+                    'العنوان الافتراضي',
                     style: AppTextStyles.bodyStyle.copyWith(
                       color: AppColors.greyText,
                       fontSize: 12.sp,
                     ),
                   ),
                   SizedBox(height: 4.h),
-                  Text(
-                    value,
+                  defaultAddress.isEmpty
+                      ? SizedBox(
+                    height: 14.h,
+                    width: 120.w,
+                    child: LinearProgressIndicator(
+                      color: AppColors.primaryRed,
+                      backgroundColor:
+                      AppColors.softRed.withOpacity(0.2),
+                    ),
+                  )
+                      : Text(
+                    defaultAddress,
                     style: AppTextStyles.bodyStyle.copyWith(
                       fontSize: 15.sp,
                     ),

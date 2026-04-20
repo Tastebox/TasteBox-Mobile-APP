@@ -42,30 +42,26 @@ class AddressCubit extends Cubit<AddressState> {
 
       emit(AddressLoading());
 
-      final response =
-      await _dio.get(_baseUrl, options: _authOptions(token));
+      final response = await _dio.get(_baseUrl, options: _authOptions(token));
 
       if (response.statusCode == 200) {
         final data = response.data as List;
 
-        _cachedAddresses =
-            data.map((e) => AddressModel.fromJson(e)).toList();
+        _cachedAddresses = data.map((e) => AddressModel.fromJson(e)).toList();
 
         emit(AddressLoaded(addresses: _cachedAddresses!));
       } else {
-        emit(AddressFailure(
-            errorMessage: 'Error: ${response.statusCode}'));
+        emit(AddressFailure(errorMessage: 'Error: ${response.statusCode}'));
       }
     } catch (e) {
       emit(AddressFailure(errorMessage: e.toString()));
     }
   }
+
   Future<void> addAddress(AddressModel address) async {
     try {
       final token = await _getToken();
       if (token == null) return;
-
-      emit(AddressLoading());
 
       final response = await _dio.post(
         _baseUrl,
@@ -93,12 +89,11 @@ class AddressCubit extends Cubit<AddressState> {
       emit(AddressFailure(errorMessage: e.toString()));
     }
   }
+
   Future<void> updateAddress(int id, AddressModel address) async {
     try {
       final token = await _getToken();
       if (token == null) return;
-
-      emit(AddressLoading());
 
       final response = await _dio.put(
         "$_baseUrl/$id",
@@ -126,6 +121,7 @@ class AddressCubit extends Cubit<AddressState> {
       emit(AddressFailure(errorMessage: e.toString()));
     }
   }
+
   Future<void> deleteAddress(int id) async {
     try {
       final token = await _getToken();
@@ -138,6 +134,7 @@ class AddressCubit extends Cubit<AddressState> {
       emit(AddressFailure(errorMessage: e.toString()));
     }
   }
+
   Future<void> setDefaultAddress(int id) async {
     try {
       final token = await _getToken();
