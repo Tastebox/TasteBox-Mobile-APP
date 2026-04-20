@@ -36,7 +36,7 @@ class AuthCubit extends Cubit<AuthState> {
 
       if (response.statusCode == 200) {
         LoginResponse loginResponse = LoginResponse.fromJson(response.data);
-        _saveUserData(loginResponse);
+        saveUserData(loginResponse);
         emit(loginSuccess(loginResponse: loginResponse));
       } else {
         emit(loginError(error: 'خطأ في تسجيل الدخول'));
@@ -93,7 +93,7 @@ class AuthCubit extends Cubit<AuthState> {
 
       if (response.statusCode == 200) {
         final loginResponse = LoginResponse.fromJson(response.data);
-        _saveUserData(loginResponse);
+        saveUserData(loginResponse);
         print(" Login success");
         emit(loginSuccess(loginResponse: loginResponse));
       } else {
@@ -106,7 +106,7 @@ class AuthCubit extends Cubit<AuthState> {
     }
   }
 
-  void _saveUserData(LoginResponse loginResponse) {
+  void saveUserData(LoginResponse loginResponse) {
     CacheHelper().saveData(key: 'token', value: loginResponse.token);
     CacheHelper()
         .saveData(key: 'refreshToken', value: loginResponse.refreshToken);

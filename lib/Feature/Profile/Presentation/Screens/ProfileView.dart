@@ -4,6 +4,7 @@ import 'package:tasteify/Core/cache/cache_helper.dart';
 import 'package:tasteify/Core/utils/appText.dart';
 import 'package:tasteify/Core/utils/colors.dart';
 import 'package:tasteify/Core/widgets/custAppBaar.dart';
+import 'package:tasteify/Feature/address/presentation/screens/addressesView.dart';
 
 class ProfileView extends StatefulWidget {
   const ProfileView({super.key});
@@ -29,7 +30,6 @@ class _ProfileViewState extends State<ProfileView> {
     email = CacheHelper().getData(key: 'email') ?? '';
 
     phone = CacheHelper().getData(key: 'phone') ?? '---';
-    address = CacheHelper().getData(key: 'address') ?? '---';
   }
 
   @override
@@ -43,67 +43,7 @@ class _ProfileViewState extends State<ProfileView> {
         padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 20.h),
         child: Column(
           children: [
-            Center(
-              child: Stack(
-                children: [
-                  Container(
-                    padding: EdgeInsets.all(4.w),
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      border: Border.all(
-                        color: AppColors.primaryRed,
-                        width: 2.w,
-                      ),
-                    ),
-                    child: CircleAvatar(
-                      radius: 60.r,
-                      backgroundColor: AppColors.softRed,
-                      child: Icon(
-                        Icons.person,
-                        size: 70.sp,
-                        color: AppColors.primaryRed,
-                      ),
-                    ),
-                  ),
-                  Positioned(
-                    bottom: 0,
-                    left: 0,
-                    child: Container(
-                      padding: EdgeInsets.all(8.w),
-                      decoration: const BoxDecoration(
-                        color: AppColors.primaryRed,
-                        shape: BoxShape.circle,
-                      ),
-                      child: Icon(
-                        Icons.camera_alt,
-                        color: Colors.white,
-                        size: 18.sp,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            SizedBox(height: 16.h),
-
-            // الاسم
-            Text(
-              fullName,
-              style: AppTextStyles.titleStyle.copyWith(fontSize: 22.sp),
-            ),
-
-            // الايميل
-            Text(
-              email,
-              style: AppTextStyles.bodyStyle.copyWith(
-                color: AppColors.greyText,
-                fontWeight: FontWeight.normal,
-              ),
-            ),
-
-            SizedBox(height: 32.h),
-
-            // Info Section
+            /// 🔹 باقي البيانات
             _buildInfoContainer([
               _buildInfoItem(
                 icon: Icons.person_outline,
@@ -122,17 +62,17 @@ class _ProfileViewState extends State<ProfileView> {
                 label: 'رقم الهاتف',
                 value: phone,
               ),
-              _buildDivider(),
-              _buildInfoItem(
-                icon: Icons.location_on_outlined,
-                label: 'العنوان',
-                value: address,
-              ),
             ]),
+
+            SizedBox(height: 16.h),
+
+            _buildAddressItem(
+              context: context,
+              value: address,
+            ),
 
             SizedBox(height: 40.h),
 
-            // زرار التعديل
             SizedBox(
               width: double.infinity,
               height: 55.h,
@@ -171,7 +111,12 @@ class _ProfileViewState extends State<ProfileView> {
           border: Border.all(color: Colors.black.withOpacity(0.05)),
         ),
         child: Column(
-          children: children,
+          children: children
+              .map((e) => Padding(
+            padding: EdgeInsets.symmetric(vertical: 2.h),
+            child: e,
+          ))
+              .toList(),
         ),
       ),
     );
@@ -207,7 +152,6 @@ class _ProfileViewState extends State<ProfileView> {
                 style: AppTextStyles.bodyStyle.copyWith(
                   color: AppColors.greyText,
                   fontSize: 12.sp,
-                  fontWeight: FontWeight.normal,
                 ),
               ),
               Text(
@@ -219,6 +163,78 @@ class _ProfileViewState extends State<ProfileView> {
             ],
           ),
         ],
+      ),
+    );
+  }
+
+  Widget _buildAddressItem({
+    required BuildContext context,
+    required String value,
+  }) {
+    return InkWell(
+      borderRadius: BorderRadius.circular(16.r),
+      onTap: () {
+        Navigator.push(context, MaterialPageRoute(builder: (context) => AddressesView()));
+      },
+      child: Container(
+        padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 14.h),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(16.r),
+          border: Border.all(color: Colors.black.withOpacity(0.05)),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withOpacity(0.03),
+              blurRadius: 8,
+              offset: const Offset(0, 3),
+            ),
+          ],
+        ),
+        child: Row(
+          children: [
+            Container(
+              padding: EdgeInsets.all(8.w),
+              decoration: BoxDecoration(
+                color: AppColors.softRed.withOpacity(0.3),
+                borderRadius: BorderRadius.circular(10.r),
+              ),
+              child: Icon(
+                Icons.location_on_outlined,
+                color: AppColors.primaryRed,
+                size: 22.sp,
+              ),
+            ),
+            SizedBox(width: 16.w),
+
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'العنوان',
+                    style: AppTextStyles.bodyStyle.copyWith(
+                      color: AppColors.greyText,
+                      fontSize: 12.sp,
+                    ),
+                  ),
+                  SizedBox(height: 4.h),
+                  Text(
+                    value,
+                    style: AppTextStyles.bodyStyle.copyWith(
+                      fontSize: 15.sp,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+
+            Icon(
+              Icons.arrow_forward_ios,
+              size: 16.sp,
+              color: Colors.grey,
+            ),
+          ],
+        ),
       ),
     );
   }
