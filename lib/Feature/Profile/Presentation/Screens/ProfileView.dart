@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:tasteify/Core/cache/cache_helper.dart';
-import 'package:tasteify/Core/utils/appText.dart';
-import 'package:tasteify/Core/utils/colors.dart';
 import 'package:tasteify/Core/widgets/custAppBaar.dart';
+import 'package:tasteify/Feature/Profile/Presentation/Widgets/EditProfileSheet.dart';
+import 'package:tasteify/Feature/Profile/Presentation/Widgets/ProfileGlassCard.dart';
+import 'package:tasteify/Feature/Profile/modelView/Cubit/profile_cubit.dart';
 import 'package:tasteify/Feature/address/presentation/screens/addressesView.dart';
 import 'package:tasteify/Feature/address/viewModel/cubit/address_cubit.dart';
 
@@ -16,23 +16,17 @@ class ProfileView extends StatefulWidget {
 }
 
 class _ProfileViewState extends State<ProfileView> {
-  String fullName = '';
-  String email = '';
-  String phone = '';
   String defaultAddress = '';
 
   @override
   void initState() {
     super.initState();
+    _initializeData();
+  }
 
-    String firstName = CacheHelper().getData(key: 'firstName') ?? '';
-    String lastName = CacheHelper().getData(key: 'lastName') ?? '';
-
-    fullName = '$firstName $lastName';
-    email = CacheHelper().getData(key: 'email') ?? '';
-    phone = CacheHelper().getData(key: 'phone') ?? '---';
-
-    _loadDefaultAddress();
+  Future<void> _initializeData() async {
+    context.read<ProfileCubit>().loadCachedProfile();
+    await _loadDefaultAddress();
   }
 
   Future<void> _loadDefaultAddress() async {
@@ -40,19 +34,24 @@ class _ProfileViewState extends State<ProfileView> {
     await cubit.getAddresses(refresh: true);
 
     final state = cubit.state;
+    final def = _getDefaultAddressFromState(state);
+
+    if (mounted) {
+      setState(() {
+        defaultAddress = def != null ? '${def.street}، ${def.city}' : 'لا يوجد عنوان';
+      });
+    }
+  }
+
+  dynamic _getDefaultAddressFromState(dynamic state) {
     if (state is AddressLoaded) {
-      final addresses = state.addresses;
-      final def = addresses.where((a) => a.isDefault).firstOrNull;
-      if (mounted) {
-        setState(() {
-          defaultAddress = def != null
-              ? '${def.street}، ${def.city}'
-              : addresses.isNotEmpty
-              ? '${addresses.first.street}، ${addresses.first.city}'
-              : 'لا يوجد عنوان افتراضي';
-        });
+      if (state.addresses.where((e) => e.isDefault).isNotEmpty) {
+        return state.addresses.firstWhere((e) => e.isDefault);
+      } else if (state.addresses.isNotEmpty) {
+        return state.addresses.first;
       }
     }
+    return null;
   }
 
   Future<void> _openAddresses() async {
@@ -68,67 +67,35 @@ class _ProfileViewState extends State<ProfileView> {
       ),
     );
 
-    // بعد الرجوع نحدث العنوان الافتراضي
     if (mounted) await _loadDefaultAddress();
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: const Color(0xffF6F6F6),
       appBar: const CustomAppBar(
         title: 'الملف الشخصي',
         showBackButton: true,
       ),
       body: SingleChildScrollView(
-        padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 20.h),
+        padding: EdgeInsets.all(20.w),
         child: Column(
           children: [
-            _buildInfoContainer([
-              _buildInfoItem(
-                icon: Icons.person_outline,
-                label: 'الاسم الكامل',
-                value: fullName,
-              ),
-              _buildDivider(),
-              _buildInfoItem(
-                icon: Icons.email_outlined,
-                label: 'البريد الإلكتروني',
-                value: email,
-              ),
-              _buildDivider(),
-              _buildInfoItem(
-                icon: Icons.phone_android_outlined,
-                label: 'رقم الهاتف',
-                value: phone,
-              ),
-            ]),
-
+            _buildProfileSection(),
             SizedBox(height: 16.h),
-
-            _buildAddressItem(context: context),
-
-            SizedBox(height: 40.h),
-
-            SizedBox(
-              width: double.infinity,
-              height: 55.h,
-              child: ElevatedButton(
-                onPressed: () {},
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.primaryRed,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12.r),
-                  ),
-                  elevation: 0,
-                ),
-                child: Text(
-                  'تعديل البيانات',
-                  style: AppTextStyles.bodyStyle.copyWith(
-                    color: Colors.white,
-                    fontSize: 18.sp,
-                  ),
-                ),
-              ),
+            AddressCard(
+              address: defaultAddress,
+              onTap: _openAddresses,
+            ),
+            SizedBox(height: 30.h),
+            EditButton(
+              onPressed: () {
+                final state = context.read<ProfileCubit>().state;
+                if (state is ProfileLoaded) {
+                  EditProfileSheet.show(context, state);
+                }
+              },
             ),
           ],
         ),
@@ -136,157 +103,43 @@ class _ProfileViewState extends State<ProfileView> {
     );
   }
 
-  Widget _buildInfoContainer(List<Widget> children) {
-    return Material(
-      color: Colors.white,
-      borderRadius: BorderRadius.circular(20.r),
-      elevation: 4,
-      child: Container(
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(20.r),
-          border: Border.all(color: Colors.black.withOpacity(0.05)),
-        ),
-        child: Column(
-          children: children
-              .map((e) => Padding(
-            padding: EdgeInsets.symmetric(vertical: 2.h),
-            child: e,
-          ))
-              .toList(),
-        ),
-      ),
-    );
-  }
+  Widget _buildProfileSection() {
+    return BlocBuilder<ProfileCubit, ProfileState>(
+      builder: (context, state) {
+        if (state is ProfileLoading) {
+          return const Center(child: CircularProgressIndicator());
+        }
 
-  Widget _buildInfoItem({
-    required IconData icon,
-    required String label,
-    required String value,
-  }) {
-    return Padding(
-      padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
-      child: Row(
-        children: [
-          Container(
-            padding: EdgeInsets.all(8.w),
-            decoration: BoxDecoration(
-              color: AppColors.softRed.withOpacity(0.3),
-              borderRadius: BorderRadius.circular(10.r),
-            ),
-            child: Icon(
-              icon,
-              color: AppColors.primaryRed,
-              size: 22.sp,
-            ),
-          ),
-          SizedBox(width: 16.w),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+        if (state is ProfileLoaded) {
+          return ProfileGlassCard(
             children: [
-              Text(
-                label,
-                style: AppTextStyles.bodyStyle.copyWith(
-                  color: AppColors.greyText,
-                  fontSize: 12.sp,
-                ),
+              ProfileInfoItemWidget(
+                icon: Icons.person,
+                title: 'الاسم',
+                value: '${state.firstName} ${state.lastName}',
               ),
-              Text(
-                value,
-                style: AppTextStyles.bodyStyle.copyWith(
-                  fontSize: 15.sp,
-                ),
+              const ProfileDivider(),
+              ProfileInfoItemWidget(
+                icon: Icons.email,
+                title: 'الإيميل',
+                value: state.email,
+              ),
+              const ProfileDivider(),
+              ProfileInfoItemWidget(
+                icon: Icons.phone,
+                title: 'الهاتف',
+                value: state.phoneNumber.isEmpty ? '---' : state.phoneNumber,
               ),
             ],
-          ),
-        ],
-      ),
-    );
-  }
+          );
+        }
 
-  Widget _buildAddressItem({required BuildContext context}) {
-    return InkWell(
-      borderRadius: BorderRadius.circular(16.r),
-      onTap: _openAddresses,
-      child: Container(
-        padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 14.h),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(16.r),
-          border: Border.all(color: Colors.black.withOpacity(0.05)),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withOpacity(0.03),
-              blurRadius: 8,
-              offset: const Offset(0, 3),
-            ),
-          ],
-        ),
-        child: Row(
-          children: [
-            Container(
-              padding: EdgeInsets.all(8.w),
-              decoration: BoxDecoration(
-                color: AppColors.softRed.withOpacity(0.3),
-                borderRadius: BorderRadius.circular(10.r),
-              ),
-              child: Icon(
-                Icons.location_on_outlined,
-                color: AppColors.primaryRed,
-                size: 22.sp,
-              ),
-            ),
-            SizedBox(width: 16.w),
+        if (state is ProfileFailure) {
+          return Text(state.message);
+        }
 
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'العنوان الافتراضي',
-                    style: AppTextStyles.bodyStyle.copyWith(
-                      color: AppColors.greyText,
-                      fontSize: 12.sp,
-                    ),
-                  ),
-                  SizedBox(height: 4.h),
-                  defaultAddress.isEmpty
-                      ? SizedBox(
-                    height: 14.h,
-                    width: 120.w,
-                    child: LinearProgressIndicator(
-                      color: AppColors.primaryRed,
-                      backgroundColor:
-                      AppColors.softRed.withOpacity(0.2),
-                    ),
-                  )
-                      : Text(
-                    defaultAddress,
-                    style: AppTextStyles.bodyStyle.copyWith(
-                      fontSize: 15.sp,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-
-            Icon(
-              Icons.arrow_forward_ios,
-              size: 16.sp,
-              color: Colors.grey,
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildDivider() {
-    return Divider(
-      height: 1,
-      thickness: 1,
-      indent: 60.w,
-      endIndent: 16.w,
-      color: Colors.black.withOpacity(0.05),
+        return const SizedBox();
+      },
     );
   }
 }
