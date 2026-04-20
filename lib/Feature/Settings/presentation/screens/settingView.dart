@@ -85,15 +85,9 @@ class _SettingViewState extends State<SettingView> {
                 SettingItem(
                   icon: Icons.logout,
                   title: 'تسجيل الخروج',
-                    onTap: () {
+                    onTap: () async {
+                      await CacheHelper().clearAllUserData();
 
-                      CacheHelper().removeData(key: 'token');
-                      CacheHelper().removeData(key: 'refreshToken');
-                      CacheHelper().removeData(key: 'refreshTokenExpiration');
-                      CacheHelper().removeData(key: 'id');
-                      CacheHelper().removeData(key: 'email');
-                      CacheHelper().removeData(key: 'firstName');
-                      CacheHelper().removeData(key: 'lastName');
                       Navigator.pushAndRemoveUntil(
                         context,
                         MaterialPageRoute(builder: (context) => LoginScreen()),

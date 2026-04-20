@@ -64,4 +64,13 @@ class CacheHelper {
       return await sharedPreferences.setInt(key, value);
     }
   }
+  Future<void> clearAllUserData() async {
+    await removeData(key: 'token');
+    await removeData(key: 'refreshToken');
+    await removeData(key: 'refreshTokenExpiration');
+    await removeData(key: 'id');
+    await removeData(key: 'email');
+    await removeData(key: 'firstName');
+    await removeData(key: 'lastName');
+  }
 }
