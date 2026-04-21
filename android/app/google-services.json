@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "985284975392",
+    "project_id": "tastebox-c4cbf",
+    "storage_bucket": "tastebox-c4cbf.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:985284975392:android:36f5b9c105ab5d1dfa9545",
+        "android_client_info": {
+          "package_name": "com.example.tasteify"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyD366ZzzjX-WpBZo3kYKTCRN7kVK7A6hyQ"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
