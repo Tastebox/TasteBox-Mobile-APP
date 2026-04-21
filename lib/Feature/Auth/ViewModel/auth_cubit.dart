@@ -1,15 +1,19 @@
 import 'package:bloc/bloc.dart';
 import 'package:dio/dio.dart';
+import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:meta/meta.dart';
 import 'package:tasteify/Core/cache/cache_helper.dart';
 import 'package:tasteify/Core/utils/constant.dart';
 import 'package:tasteify/Feature/Auth/ViewModel/models/login.dart';
+import 'package:tasteify/Feature/Notification/ViewModel/Cubit/notification_cubit.dart';
 
 part 'auth_state.dart';
 
 class AuthCubit extends Cubit<AuthState> {
-  AuthCubit() : super(AuthInitial());
+  final NotificationCubit notificationCubit;
+
+  AuthCubit(this.notificationCubit) : super(AuthInitial());
 
   final GoogleSignIn googleSignIn = GoogleSignIn(
     scopes: ['email', 'profile'],
@@ -17,8 +21,10 @@ class AuthCubit extends Cubit<AuthState> {
     '814009228342-u2drm61p4vk5jr13jgfvri858upq6a34.apps.googleusercontent.com',
   );
 
+  /// ================= LOGIN =================
   Future<void> login(String username, String password) async {
     emit(loginLoading());
+
     try {
       var response = await Dio().post(
         '${Constant.baseUrl}authentication/login',
@@ -36,7 +42,11 @@ class AuthCubit extends Cubit<AuthState> {
 
       if (response.statusCode == 200) {
         LoginResponse loginResponse = LoginResponse.fromJson(response.data);
+
         saveUserData(loginResponse);
+
+        await _sendFcmToken(); // 🔥 أهم سطر
+
         emit(loginSuccess(loginResponse: loginResponse));
       } else {
         emit(loginError(error: 'خطأ في تسجيل الدخول'));
@@ -46,33 +56,25 @@ class AuthCubit extends Cubit<AuthState> {
     }
   }
 
+  /// ================= GOOGLE LOGIN =================
   Future<void> googleSignInMethod() async {
     emit(loginLoading());
 
     try {
-      print(" Start Google Sign-In");
-
       await googleSignIn.signOut();
 
       final GoogleSignInAccount? account = await googleSignIn.signIn();
 
       if (account == null) {
-        print(" User cancelled");
         emit(loginError(error: 'تم إلغاء تسجيل الدخول'));
         return;
       }
 
-      print(" Logged in: ${account.email}");
-
       final GoogleSignInAuthentication auth = await account.authentication;
-
-      print("AccessToken: ${auth.accessToken}");
-      print("IDToken: ${auth.idToken}");
 
       final idToken = auth.idToken;
 
       if (idToken == null || idToken.isEmpty) {
-        print(" ID Token null → check config");
         emit(loginError(error: 'Google configuration error'));
         return;
       }
@@ -88,21 +90,33 @@ class AuthCubit extends Cubit<AuthState> {
         ),
       );
 
-      print(" Status: ${response.statusCode}");
-      print(" Data: ${response.data}");
-
       if (response.statusCode == 200) {
         final loginResponse = LoginResponse.fromJson(response.data);
+
         saveUserData(loginResponse);
-        print(" Login success");
+
+        await _sendFcmToken(); // 🔥 برضو هنا
+
         emit(loginSuccess(loginResponse: loginResponse));
       } else {
         emit(loginError(error: 'API Error: ${response.statusCode}'));
       }
     } catch (e) {
-      print(" Error: $e");
       await googleSignIn.signOut();
       emit(loginError(error: e.toString()));
+    }
+  }
+
+  Future<void> _sendFcmToken() async {
+    try {
+      final fcmToken = await FirebaseMessaging.instance.getToken();
+
+      if (fcmToken != null) {
+        await notificationCubit.sendFcmToken(fcmToken);
+        print("FCM SENT SUCCESS");
+      }
+    } catch (e) {
+      print("FCM SEND ERROR: $e");
     }
   }
 

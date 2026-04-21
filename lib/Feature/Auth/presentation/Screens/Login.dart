@@ -5,6 +5,7 @@ import 'package:tasteify/Core/utils/colors.dart';
 import 'package:tasteify/Feature/Auth/ViewModel/auth_cubit.dart';
 import 'package:tasteify/Feature/Auth/presentation/widgets/Header.dart';
 import 'package:tasteify/Feature/Auth/presentation/widgets/LoginForm.dart';
+import 'package:tasteify/Feature/Notification/ViewModel/Cubit/notification_cubit.dart';
 
 class LoginScreen extends StatelessWidget {
   const LoginScreen({super.key});
@@ -12,7 +13,7 @@ class LoginScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (_) => AuthCubit(),
+      create: (_) => AuthCubit(NotificationCubit()),
       child: Scaffold(
         backgroundColor: AppColors.primaryRed,
         body: Column(
