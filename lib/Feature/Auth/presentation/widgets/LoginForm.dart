@@ -36,6 +36,7 @@ class _LoginFormState extends State<LoginForm> {
               'تم تسجيل الدخول بنجاح',
               style: AppTextStyles.bodyStyle.copyWith(
                 color: AppColors.white,
+                fontFamily: 'Cairo',
               ),
 
             )),
@@ -51,9 +52,10 @@ class _LoginFormState extends State<LoginForm> {
             SnackBar(
               backgroundColor: AppColors.primaryRed,
                 content: Text(
-                'حدث خطأ في تسجيل الدخول',
+                state.error,
                 style: AppTextStyles.bodyStyle.copyWith(
                   color: AppColors.white,
+                  fontFamily: 'Cairo',
                 ),
 
             )),
@@ -91,7 +93,7 @@ class _LoginFormState extends State<LoginForm> {
                     obscure: true,
                   ),
 
-                  RememberAndForgotRow(),
+                  const RememberAndForgotRow(),
                   SizedBox(height: 15.h),
 
                   state is loginLoading
@@ -99,6 +101,7 @@ class _LoginFormState extends State<LoginForm> {
                     color: AppColors.primaryRed,
                   ))
                       : LoginButton(
+                    text: 'تسجيل الدخول',
                     onPressed: () {
                       if (_formKey.currentState!.validate()) {
                         context.read<AuthCubit>().login(
@@ -110,7 +113,7 @@ class _LoginFormState extends State<LoginForm> {
                   ),
 
                   SizedBox(height: 18.h),
-                  OrDivider(),
+                  const OrDivider(),
                   SizedBox(height: 18.h),
 
                   SocialLoginButton(
@@ -145,6 +148,7 @@ class OrDivider extends StatelessWidget {
         style: AppTextStyles.bodyStyle.copyWith(
           fontSize: 13.sp,
           color: AppColors.greyText,
+          fontFamily: 'Cairo',
         ),
       ),
     );

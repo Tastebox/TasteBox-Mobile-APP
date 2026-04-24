@@ -3,11 +3,12 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:tasteify/Core/utils/appText.dart';
 import 'package:tasteify/Core/utils/colors.dart';
 
-class LoginTextField extends StatelessWidget {
+class LoginTextField extends StatefulWidget {
   final TextEditingController controller;
   final String label;
   final String hint;
   final bool obscure;
+  final TextInputType keyboardType;
 
   const LoginTextField({
     super.key,
@@ -15,7 +16,21 @@ class LoginTextField extends StatelessWidget {
     required this.label,
     required this.hint,
     this.obscure = false,
+    this.keyboardType = TextInputType.text,
   });
+
+  @override
+  State<LoginTextField> createState() => _LoginTextFieldState();
+}
+
+class _LoginTextFieldState extends State<LoginTextField> {
+  late bool _obscure;
+
+  @override
+  void initState() {
+    super.initState();
+    _obscure = widget.obscure;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -23,16 +38,17 @@ class LoginTextField extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          label,
+          widget.label,
           style: AppTextStyles.bodyStyle.copyWith(fontSize: 15.sp),
         ),
         SizedBox(height: 8.h),
         TextFormField(
-          controller: controller,
+          controller: widget.controller,
           textAlign: TextAlign.right,
-          obscureText: obscure,
+          obscureText: _obscure,
+          keyboardType: widget.keyboardType,
           decoration: InputDecoration(
-            hintText: hint,
+            hintText: widget.hint,
             hintStyle: TextStyle(
               color: AppColors.lightGreyText,
               fontSize: 13.sp,
@@ -48,6 +64,15 @@ class LoginTextField extends StatelessWidget {
               horizontal: 18.w,
               vertical: 14.h,
             ),
+            suffixIcon: widget.obscure
+                ? IconButton(
+              icon: Icon(
+                _obscure ? Icons.visibility_off : Icons.visibility,
+                color: AppColors.lightGreyText,
+              ),
+              onPressed: () => setState(() => _obscure = !_obscure),
+            )
+                : null,
           ),
         ),
       ],

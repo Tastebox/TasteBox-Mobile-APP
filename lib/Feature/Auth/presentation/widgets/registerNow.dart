@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:tasteify/Feature/Auth/presentation/Screens/Register.dart';
+import 'package:tasteify/Feature/Auth/ViewModel/auth_cubit.dart';
 import '../../../../Core/utils/appText.dart';
 import '../../../../Core/utils/colors.dart';
 
@@ -21,7 +24,16 @@ class RegisterNowText extends StatelessWidget {
           ),
           GestureDetector(
             onTap: () {
-
+              final authCubit = context.read<AuthCubit>();
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => BlocProvider.value(
+                    value: authCubit,
+                    child: const RegisterScreen(),
+                  ),
+                ),
+              );
             },
             child: Text(
               'أنشئ حسابك الآن',

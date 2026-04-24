@@ -1,4 +1,3 @@
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:tasteify/Core/utils/appText.dart';
 import 'package:tasteify/Core/utils/colors.dart';
@@ -6,8 +5,9 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class LoginButton extends StatelessWidget {
   final VoidCallback onPressed;
+  final String text;
 
-  const LoginButton({super.key, required this.onPressed});
+  const LoginButton({super.key, required this.onPressed, required this.text});
 
   @override
   Widget build(BuildContext context) {
@@ -24,7 +24,7 @@ class LoginButton extends StatelessWidget {
           elevation: 0,
         ),
         child: Text(
-          'تسجيل',
+          text,
           style: AppTextStyles.bodyStyle.copyWith(
             color: AppColors.white,
             fontSize: 16.sp,

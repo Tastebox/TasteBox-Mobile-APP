@@ -97,6 +97,9 @@ class AuthCubit extends Cubit<AuthState> {
   }) async {
     emit(RegisterLoading());
     try {
+      print(" REGISTER REQUEST: $email");
+      print(" URL: ${Constant.baseUrl}authentication/register");
+
       final response = await _dio.post(
         '${Constant.baseUrl}authentication/register',
         options: Options(headers: _headers),
@@ -110,12 +113,17 @@ class AuthCubit extends Cubit<AuthState> {
       );
 
       if (response.statusCode == 200 || response.statusCode == 201) {
-        // بعد الـ register، التطبيق بيروح لشاشة الـ OTP verify
         emit(RegisterSuccess(email: email));
       } else {
         emit(RegisterError(error: 'خطأ في إنشاء الحساب'));
       }
     } catch (e) {
+      print(" REGISTER ERROR: $e");
+      if (e is DioException) {
+        print(" STATUS: ${e.response?.statusCode}");
+        print(" DATA: ${e.response?.data}");
+        print(" MESSAGE: ${e.message}");
+      }
       emit(RegisterError(error: _parseError(e)));
     }
   }
@@ -165,11 +173,17 @@ class AuthCubit extends Cubit<AuthState> {
   Future<void> forgotPasswordSendOtp({required String email}) async {
     emit(ForgotPasswordSendOtpLoading());
     try {
+      print(" FORGOT PASSWORD REQUEST: $email");
+      print(" URL: ${Constant.baseUrl}authentication/forgot-password/send-otp");
+
       final response = await _dio.post(
         '${Constant.baseUrl}authentication/forgot-password/send-otp',
         options: Options(headers: _headers),
         data: {'email': email},
       );
+
+      print(" FORGOT STATUS: ${response.statusCode}");
+      print(" FORGOT RESPONSE: ${response.data}");
 
       if (response.statusCode == 200) {
         emit(ForgotPasswordSendOtpSuccess(email: email));
@@ -177,6 +191,12 @@ class AuthCubit extends Cubit<AuthState> {
         emit(ForgotPasswordSendOtpError(error: 'البريد الإلكتروني غير موجود'));
       }
     } catch (e) {
+      print(" FORGOT ERROR: $e");
+      if (e is DioException) {
+        print(" STATUS: ${e.response?.statusCode}");
+        print(" DATA: ${e.response?.data}");
+        print(" MESSAGE: ${e.message}");
+      }
       emit(ForgotPasswordSendOtpError(error: _parseError(e)));
     }
   }
@@ -266,7 +286,7 @@ class AuthCubit extends Cubit<AuthState> {
       if (expirationStr != null) {
         final expiration = DateTime.tryParse(expirationStr.toString());
         if (expiration != null && DateTime.now().isAfter(expiration)) {
-          print("REFRESH TOKEN EXPIRED ❌");
+          print("REFRESH TOKEN EXPIRED ");
           clearUserData();
           return false;
         }
@@ -294,9 +314,6 @@ class AuthCubit extends Cubit<AuthState> {
     }
   }
 
-  // ════════════════════════════════════════════════════
-  // HELPERS
-  // ════════════════════════════════════════════════════
 
   Future<void> _sendFcmToken() async {
     try {
