@@ -118,6 +118,47 @@ class AuthCubit extends Cubit<AuthState> {
       print("FCM SEND ERROR: $e");
     }
   }
+  Future<bool> refreshToken() async {
+    try {
+      final token = CacheHelper().getData(key: 'token');
+      final refreshToken = CacheHelper().getData(key: 'refreshToken');
+
+      if (token == null || refreshToken == null) {
+        emit(loginError(error: 'Session expired'));
+        return false;
+      }
+
+      final response = await Dio().post(
+        '${Constant.baseUrl}authentication/refresh-token',
+        data: {
+          "token": token,
+          "refreshToken": refreshToken,
+        },
+        options: Options(
+          headers: {
+            'Content-Type': 'application/json',
+            'Accept': '*/*',
+          },
+        ),
+      );
+
+      if (response.statusCode == 200) {
+        final loginResponse = LoginResponse.fromJson(response.data);
+
+        saveUserData(loginResponse);
+
+        print("TOKEN REFRESHED ✅");
+
+        return true;
+      } else {
+        emit(loginError(error: 'Refresh token failed'));
+        return false;
+      }
+    } catch (e) {
+      emit(loginError(error: e.toString()));
+      return false;
+    }
+  }
 
   void saveUserData(LoginResponse loginResponse) {
     CacheHelper().saveData(key: 'token', value: loginResponse.token);

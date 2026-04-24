@@ -13,7 +13,6 @@ class QuantityControls extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // التحقق من وجود الـ Cubit قبل استخدامه لتجنب الـ ProviderNotFoundException
     final cubit = context.read<CartCubit>();
     final step = item.isWeighedProduct ? 0.25 : 1.0;
 
