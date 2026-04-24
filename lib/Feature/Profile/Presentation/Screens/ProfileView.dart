@@ -90,10 +90,10 @@ class _ProfileViewState extends State<ProfileView> {
             SizedBox(height: 30.h),
             EditButton(
               onPressed: () {
-                final state = context.read<ProfileCubit>().state;
-                if (state is ProfileLoaded) {
-                  EditProfileSheet.show(context, state);
-                }
+                // final state = context.read<ProfileCubit>().state;
+                // if (state is ProfileLoaded) {
+                //   EditProfileSheet.show(context, state);
+                // }
               },
             ),
           ],
