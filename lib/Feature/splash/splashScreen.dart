@@ -21,6 +21,11 @@ class _SplashScreenState extends State<SplashScreen>
   void initState() {
     super.initState();
 
+    _initAnimation();
+    _navigateNext();
+  }
+
+  void _initAnimation() {
     _controller = AnimationController(
       duration: const Duration(milliseconds: 1500),
       vsync: this,
@@ -35,18 +40,27 @@ class _SplashScreenState extends State<SplashScreen>
     );
 
     _controller.forward();
-
-    _navigateNext();
   }
 
-  void _navigateNext() async {
+  Future<void> _navigateNext() async {
     await Future.delayed(const Duration(seconds: 3));
 
     final token = CacheHelper().getData(key: 'token');
+    final refreshToken = CacheHelper().getData(key: 'refreshToken');
 
     if (!mounted) return;
 
-    if (token != null && token.toString().isNotEmpty) {
+    final hasValidToken =
+        token != null &&
+            token.toString().isNotEmpty &&
+            token.toString() != "null";
+
+    final hasValidRefreshToken =
+        refreshToken != null &&
+            refreshToken.toString().isNotEmpty &&
+            refreshToken.toString() != "null";
+
+    if (hasValidToken && hasValidRefreshToken) {
       Navigator.pushReplacement(
         context,
         MaterialPageRoute(builder: (_) => const Root()),

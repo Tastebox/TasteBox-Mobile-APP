@@ -21,7 +21,7 @@ class AuthCubit extends Cubit<AuthState> {
     '814009228342-u2drm61p4vk5jr13jgfvri858upq6a34.apps.googleusercontent.com',
   );
 
-  /// ================= LOGIN =================
+
   Future<void> login(String username, String password) async {
     emit(loginLoading());
 
@@ -56,7 +56,6 @@ class AuthCubit extends Cubit<AuthState> {
     }
   }
 
-  /// ================= GOOGLE LOGIN =================
   Future<void> googleSignInMethod() async {
     emit(loginLoading());
 
@@ -95,7 +94,7 @@ class AuthCubit extends Cubit<AuthState> {
 
         saveUserData(loginResponse);
 
-        await _sendFcmToken(); // 🔥 برضو هنا
+        await _sendFcmToken();
 
         emit(loginSuccess(loginResponse: loginResponse));
       } else {
