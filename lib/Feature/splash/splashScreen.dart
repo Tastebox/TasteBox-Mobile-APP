@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:tasteify/Core/cache/cache_helper.dart';
+import 'package:tasteify/Feature/Auth/ViewModel/auth_cubit.dart';
 import 'package:tasteify/Feature/onboarding/OnBoardingScreen.dart';
 import 'package:tasteify/root.dart';
 
@@ -20,7 +22,6 @@ class _SplashScreenState extends State<SplashScreen>
   @override
   void initState() {
     super.initState();
-
     _initAnimation();
     _navigateNext();
   }
@@ -45,32 +46,45 @@ class _SplashScreenState extends State<SplashScreen>
   Future<void> _navigateNext() async {
     await Future.delayed(const Duration(seconds: 3));
 
+    if (!mounted) return;
+
     final token = CacheHelper().getData(key: 'token');
     final refreshToken = CacheHelper().getData(key: 'refreshToken');
 
+    final hasTokens = token != null &&
+        refreshToken != null &&
+        token.toString().isNotEmpty &&
+        refreshToken.toString().isNotEmpty;
+
+    if (!hasTokens) {
+      _goToOnboarding();
+      return;
+    }
+
+    final authCubit = context.read<AuthCubit>();
+    final success = await authCubit.refreshToken();
+
     if (!mounted) return;
 
-    final hasValidToken =
-        token != null &&
-            token.toString().isNotEmpty &&
-            token.toString() != "null";
-
-    final hasValidRefreshToken =
-        refreshToken != null &&
-            refreshToken.toString().isNotEmpty &&
-            refreshToken.toString() != "null";
-
-    if (hasValidToken && hasValidRefreshToken) {
-      Navigator.pushReplacement(
-        context,
-        MaterialPageRoute(builder: (_) => const Root()),
-      );
+    if (success) {
+      _goToRoot();
     } else {
-      Navigator.pushReplacement(
-        context,
-        MaterialPageRoute(builder: (_) => const OnBoardingScreen()),
-      );
+      _goToOnboarding();
     }
+  }
+
+  void _goToRoot() {
+    Navigator.pushReplacement(
+      context,
+      MaterialPageRoute(builder: (_) => const Root()),
+    );
+  }
+
+  void _goToOnboarding() {
+    Navigator.pushReplacement(
+      context,
+      MaterialPageRoute(builder: (_) => const OnBoardingScreen()),
+    );
   }
 
   @override

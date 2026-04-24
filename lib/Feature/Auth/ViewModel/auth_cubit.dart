@@ -21,7 +21,6 @@ class AuthCubit extends Cubit<AuthState> {
     '814009228342-u2drm61p4vk5jr13jgfvri858upq6a34.apps.googleusercontent.com',
   );
 
-
   Future<void> login(String username, String password) async {
     emit(loginLoading());
 
@@ -42,11 +41,8 @@ class AuthCubit extends Cubit<AuthState> {
 
       if (response.statusCode == 200) {
         LoginResponse loginResponse = LoginResponse.fromJson(response.data);
-
         saveUserData(loginResponse);
-
-        await _sendFcmToken(); // 🔥 أهم سطر
-
+        await _sendFcmToken();
         emit(loginSuccess(loginResponse: loginResponse));
       } else {
         emit(loginError(error: 'خطأ في تسجيل الدخول'));
@@ -70,7 +66,6 @@ class AuthCubit extends Cubit<AuthState> {
       }
 
       final GoogleSignInAuthentication auth = await account.authentication;
-
       final idToken = auth.idToken;
 
       if (idToken == null || idToken.isEmpty) {
@@ -91,11 +86,8 @@ class AuthCubit extends Cubit<AuthState> {
 
       if (response.statusCode == 200) {
         final loginResponse = LoginResponse.fromJson(response.data);
-
         saveUserData(loginResponse);
-
         await _sendFcmToken();
-
         emit(loginSuccess(loginResponse: loginResponse));
       } else {
         emit(loginError(error: 'API Error: ${response.statusCode}'));
@@ -109,7 +101,6 @@ class AuthCubit extends Cubit<AuthState> {
   Future<void> _sendFcmToken() async {
     try {
       final fcmToken = await FirebaseMessaging.instance.getToken();
-
       if (fcmToken != null) {
         await notificationCubit.sendFcmToken(fcmToken);
         print("FCM SENT SUCCESS");
@@ -118,14 +109,27 @@ class AuthCubit extends Cubit<AuthState> {
       print("FCM SEND ERROR: $e");
     }
   }
+
+  /// الـ refresh token الوحيد في التطبيق كله
+  /// بيرجع true لو نجح، false لو فشل أو انتهت الصلاحية
   Future<bool> refreshToken() async {
     try {
       final token = CacheHelper().getData(key: 'token');
       final refreshToken = CacheHelper().getData(key: 'refreshToken');
+      final expirationStr =
+      CacheHelper().getData(key: 'refreshTokenExpiration');
 
-      if (token == null || refreshToken == null) {
-        emit(loginError(error: 'Session expired'));
-        return false;
+      // لو مفيش tokens خالص
+      if (token == null || refreshToken == null) return false;
+
+      // تحقق من انتهاء صلاحية الـ refresh token قبل ما تبعت request
+      if (expirationStr != null) {
+        final expiration = DateTime.tryParse(expirationStr.toString());
+        if (expiration != null && DateTime.now().isAfter(expiration)) {
+          print("REFRESH TOKEN EXPIRED ❌");
+          clearUserData();
+          return false;
+        }
       }
 
       final response = await Dio().post(
@@ -144,18 +148,16 @@ class AuthCubit extends Cubit<AuthState> {
 
       if (response.statusCode == 200) {
         final loginResponse = LoginResponse.fromJson(response.data);
-
         saveUserData(loginResponse);
-
         print("TOKEN REFRESHED ✅");
-
         return true;
       } else {
-        emit(loginError(error: 'Refresh token failed'));
+        clearUserData();
         return false;
       }
     } catch (e) {
-      emit(loginError(error: e.toString()));
+      print("REFRESH TOKEN ERROR: $e");
+      clearUserData();
       return false;
     }
   }
@@ -171,5 +173,15 @@ class AuthCubit extends Cubit<AuthState> {
     CacheHelper().saveData(key: 'email', value: loginResponse.email);
     CacheHelper().saveData(key: 'firstName', value: loginResponse.firstName);
     CacheHelper().saveData(key: 'lastName', value: loginResponse.lastName);
+  }
+
+  void clearUserData() {
+    CacheHelper().removeData(key: 'token');
+    CacheHelper().removeData(key: 'refreshToken');
+    CacheHelper().removeData(key: 'refreshTokenExpiration');
+    CacheHelper().removeData(key: 'id');
+    CacheHelper().removeData(key: 'email');
+    CacheHelper().removeData(key: 'firstName');
+    CacheHelper().removeData(key: 'lastName');
   }
 }
