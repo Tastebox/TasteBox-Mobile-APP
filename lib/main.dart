@@ -16,7 +16,6 @@ import 'package:tasteify/Feature/productdetails/viewmodel/cubit/product_details_
 import 'package:tasteify/Feature/productdetails/viewmodel/cubit/products_cubit.dart';
 import 'package:tasteify/Feature/splash/splashScreen.dart';
 
-// 1. Background message handler (Must be top-level)
 @pragma('vm:entry-point')
 Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
   await Firebase.initializeApp();
@@ -29,10 +28,8 @@ void main() async {
   await Firebase.initializeApp();
   await CacheHelper().init();
 
-  // 2. Setup Background Handling
   FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
 
-  // 3. Request Permissions (Crucial for Android 13+)
   FirebaseMessaging messaging = FirebaseMessaging.instance;
   NotificationSettings settings = await messaging.requestPermission(
     alert: true,
@@ -46,18 +43,15 @@ void main() async {
 
   print('User granted permission: ${settings.authorizationStatus}');
 
-  // 4. Get FCM Token
   String? token = await messaging.getToken();
   print("FCM TOKEN: $token");
 
-  // 5. Handle Foreground Messages
   FirebaseMessaging.onMessage.listen((RemoteMessage message) {
     print('Got a message whilst in the foreground!');
     print('Message data: ${message.data}');
 
     if (message.notification != null) {
       print('Message also contained a notification: ${message.notification?.title}');
-      // Here you would normally use flutter_local_notifications to show the notification
     }
   });
 
@@ -78,8 +72,7 @@ class _MyAppState extends State<MyApp> {
 
     FirebaseMessaging.instance.onTokenRefresh.listen((newToken) {
       print("NEW FCM TOKEN: $newToken");
-      // Note: context might not be available here directly in initState without a delay or builder
-      // Better to handle this inside a BlocListener or a logic component
+
     });
   }
 
