@@ -72,14 +72,14 @@ class AddressItem extends StatelessWidget {
               if (isDefault)
                 Container(
                   padding:
-                  EdgeInsets.symmetric(horizontal: 10.w, vertical: 4.h),
+                      EdgeInsets.symmetric(horizontal: 10.w, vertical: 4.h),
                   decoration: BoxDecoration(
                     color: AppColors.primaryRed,
                     borderRadius: BorderRadius.circular(20.r),
                   ),
                   child: Text(
                     'افتراضي',
-                    style: TextStyle(
+                    style: AppTextStyles.bodyStyle.copyWith(
                       color: Colors.white,
                       fontSize: 12.sp,
                     ),
@@ -87,43 +87,36 @@ class AddressItem extends StatelessWidget {
                 ),
             ],
           ),
-
           SizedBox(height: 8.h),
-
           Text(
             "عمارة $buildingNumber، دور $floor، شقة $apartment",
             style: AppTextStyles.bodyStyle.copyWith(
               fontSize: 13.sp,
-              color: Colors.grey[700],
+              color: AppColors.greyText,
             ),
           ),
-
           SizedBox(height: 4.h),
-
           Text(
             state,
             style: AppTextStyles.bodyStyle.copyWith(
               fontSize: 13.sp,
-              color: Colors.grey[700],
+              color: AppColors.greyText,
             ),
           ),
-
           if (landmark.isNotEmpty) ...[
             SizedBox(height: 4.h),
             Text(
               "علامة مميزة: $landmark",
               style: AppTextStyles.bodyStyle.copyWith(
                 fontSize: 13.sp,
-                color: Colors.grey[600],
+                color: AppColors.greyText,
               ),
             ),
           ],
-
           SizedBox(height: 8.h),
-
           Row(
             children: [
-              Icon(Icons.phone, size: 16.sp, color: Colors.grey),
+              Icon(Icons.phone, size: 16.sp, color: AppColors.greyText),
               SizedBox(width: 6.w),
               Text(
                 phoneNumber,
@@ -133,9 +126,7 @@ class AddressItem extends StatelessWidget {
               ),
             ],
           ),
-
           SizedBox(height: 10.h),
-
           Row(
             children: [
               Radio<bool>(
@@ -152,21 +143,29 @@ class AddressItem extends StatelessWidget {
               ),
             ],
           ),
-
           Row(
             mainAxisAlignment: MainAxisAlignment.end,
             children: [
               if (onEdit != null)
                 TextButton(
                   onPressed: onEdit,
-                  child: const Text('تعديل',style: TextStyle(color: AppColors.primaryRed),),
+                  child: Text(
+                    'تعديل',
+                    style: AppTextStyles.bodyStyle.copyWith(
+                      color: AppColors.primaryRed,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
                 ),
               if (onDelete != null)
                 TextButton(
                   onPressed: onDelete,
-                  child:Text(
+                  child: Text(
                     'حذف',
-                    style: TextStyle(color: AppColors.primaryRed),
+                    style: AppTextStyles.bodyStyle.copyWith(
+                      color: AppColors.primaryRed,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                 ),
             ],
