@@ -4,6 +4,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:tasteify/Core/utils/appText.dart';
 import 'package:tasteify/Core/utils/colors.dart';
 import 'package:tasteify/Core/widgets/custAppBaar.dart';
+import 'package:tasteify/Core/widgets/custom_dialog.dart';
 import 'package:tasteify/Feature/address/presentation/screens/AddressFormScreen.dart';
 import 'package:tasteify/Feature/address/presentation/widgets/addressItem.dart';
 import 'package:tasteify/Feature/address/viewModel/cubit/address_cubit.dart';
@@ -39,112 +40,19 @@ class _AddressesViewState extends State<AddressesView> {
     if (mounted) cubit.getAddresses(refresh: true);
   }
 
-  Future<void> _confirmDelete(BuildContext context, int id) async {
-    final confirm = await showDialog<bool>(
+  void _confirmDelete(BuildContext context, int id) {
+    showCustomDialog(
       context: context,
-      builder: (ctx) => Dialog(
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(20.r),
-        ),
-        backgroundColor: AppColors.white,
-        child: Padding(
-          padding: EdgeInsets.all(24.w),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(
-                width: 56.w,
-                height: 56.w,
-                decoration: BoxDecoration(
-                  color: AppColors.lightRedBackground,
-                  shape: BoxShape.circle,
-                ),
-                child: Icon(
-                  Icons.delete_outline_rounded,
-                  color: AppColors.primaryRed,
-                  size: 28.sp,
-                ),
-              ),
-              SizedBox(height: 16.h),
-              Text(
-                'حذف العنوان',
-                style: AppTextStyles.bodyStyle.copyWith(
-                  fontSize: 18.sp,
-                  fontWeight: FontWeight.bold,
-                  color: AppColors.blackText,
-                ),
-              ),
-              SizedBox(height: 8.h),
-              Text(
-                'هل أنت متأكد من حذف هذا العنوان؟\nلا يمكن التراجع عن هذا الإجراء.',
-                textAlign: TextAlign.center,
-                style: AppTextStyles.bodyStyle.copyWith(
-                  fontSize: 14.sp,
-                  color: AppColors.greyText,
-                  height: 1.5,
-                ),
-              ),
-              SizedBox(height: 24.h),
-              Row(
-                children: [
-                  Expanded(
-                    child: OutlinedButton(
-                      onPressed: () => Navigator.pop(ctx, false),
-                      style: OutlinedButton.styleFrom(
-                        side: const BorderSide(color: AppColors.greyBorder),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12.r),
-                        ),
-                        padding: EdgeInsets.symmetric(vertical: 14.h),
-                      ),
-                      child: Text(
-                        'إلغاء',
-                        style: AppTextStyles.bodyStyle.copyWith(
-                          color: AppColors.darkGreyText,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ),
-                  ),
-                  SizedBox(width: 12.w),
-                  Expanded(
-                    child: DecoratedBox(
-                      decoration: BoxDecoration(
-                        gradient: AppColors.redGradient,
-                        borderRadius: BorderRadius.circular(12.r),
-                      ),
-                      child: ElevatedButton(
-                        onPressed: () => Navigator.pop(ctx, true),
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: Colors.transparent,
-                          shadowColor: Colors.transparent,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12.r),
-                          ),
-                          padding: EdgeInsets.symmetric(vertical: 14.h),
-                        ),
-                        child: Text(
-                          'حذف',
-                          style: AppTextStyles.bodyStyle.copyWith(
-                            color: AppColors.white,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ],
-          ),
-        ),
-      ),
+      title: 'حذف العنوان',
+      content: 'هل أنت متأكد من حذف هذا العنوان؟ لا يمكن التراجع عن هذا الإجراء.',
+      confirmText: 'حذف',
+      onConfirm: () async {
+        await context.read<AddressCubit>().deleteAddress(id);
+        if (context.mounted) {
+          context.read<AddressCubit>().getAddresses(refresh: true);
+        }
+      },
     );
-
-    if (confirm == true && context.mounted) {
-      await context.read<AddressCubit>().deleteAddress(id);
-      if (context.mounted) context.read<AddressCubit>().getAddresses(refresh: true);
-    }
   }
 
   @override
