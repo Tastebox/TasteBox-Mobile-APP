@@ -124,6 +124,7 @@ class FavScreen extends StatelessWidget {
                             unitSymbol: product.unitSymbol,
                             isFavorite: true,
                             isInCart: isInCart,
+                            isOutOfStock: product.quantityInStock <= 0,
                             onFavoritePressed: () =>
                                 context.read<FavCubit>().removeFromFav(product.id),
                             onAddPressed: () {

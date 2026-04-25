@@ -14,6 +14,7 @@ class ProductCard extends StatefulWidget {
   final VoidCallback? onFavoritePressed;
   final bool isFavorite;
   final bool isInCart;
+  final bool isOutOfStock;
 
   const ProductCard({
     super.key,
@@ -27,6 +28,7 @@ class ProductCard extends StatefulWidget {
     this.onFavoritePressed,
     this.isFavorite = false,
     this.isInCart = false,
+    this.isOutOfStock = false,
   });
 
   @override
@@ -153,6 +155,36 @@ class _ProductCardState extends State<ProductCard>
                     ),
                   ),
                 ),
+              if (widget.isOutOfStock)
+                Positioned.fill(
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.only(
+                      topLeft: Radius.circular(12.r),
+                      topRight: Radius.circular(12.r),
+                    ),
+                    child: Container(
+                      color: Colors.black.withOpacity(0.45),
+                      child: Center(
+                        child: Container(
+                          padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 5.h),
+                          decoration: BoxDecoration(
+                            color: Colors.black54,
+                            borderRadius: BorderRadius.circular(20.r),
+                          ),
+                          child: Text(
+                            'غير متوفر',
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontSize: 12.sp,
+                              fontWeight: FontWeight.bold,
+                              fontFamily: 'Cairo',
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
 
               Positioned(
                 top: 6.h,
@@ -243,22 +275,26 @@ class _ProductCardState extends State<ProductCard>
                     ),
 
                     GestureDetector(
-                      onTap: widget.onAddPressed,
+                      onTap: widget.isOutOfStock ? null : widget.onAddPressed,
                       child: Container(
                         width: 32.w,
                         height: 32.h,
                         decoration: BoxDecoration(
-                          color: widget.isInCart
+                          color: widget.isOutOfStock
+                              ? Colors.grey[300]
+                              : widget.isInCart
                               ? Colors.green
                               : AppColors.darkerRed.withOpacity(0.8),
                           shape: BoxShape.circle,
                         ),
                         child: Icon(
-                          widget.isInCart
+                          widget.isOutOfStock
+                              ? CupertinoIcons.xmark
+                              : widget.isInCart
                               ? CupertinoIcons.check_mark
                               : CupertinoIcons.add,
                           size: 18.sp,
-                          color: CupertinoColors.white,
+                          color: widget.isOutOfStock ? Colors.grey[500] : CupertinoColors.white,
                         ),
                       ),
                     ),

@@ -148,6 +148,7 @@ class _ProductsScreenState extends State<ProductsScreen> {
                                       unitSymbol: product.unitSymbol,
                                       isFavorite: isFavorite,
                                       isInCart: isInCart,
+                                      isOutOfStock: product.quantityInStock <= 0,
                                       onAddPressed: () {
                                         if (isInCart) {
                                           context.read<CartCubit>().removeFromCartByProductId(product.id);

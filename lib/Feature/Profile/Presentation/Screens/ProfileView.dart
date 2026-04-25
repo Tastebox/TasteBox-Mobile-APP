@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:tasteify/Core/widgets/custAppBaar.dart';
-import 'package:tasteify/Feature/Profile/Presentation/Widgets/EditProfileSheet.dart';
 import 'package:tasteify/Feature/Profile/Presentation/Widgets/ProfileGlassCard.dart';
 import 'package:tasteify/Feature/Profile/modelView/Cubit/profile_cubit.dart';
 import 'package:tasteify/Feature/address/presentation/screens/addressesView.dart';
