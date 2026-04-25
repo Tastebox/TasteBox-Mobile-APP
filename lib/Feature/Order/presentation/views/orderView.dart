@@ -247,7 +247,7 @@ class _OrderCard extends StatelessWidget {
                                 title: 'إلغاء الطلب',
                                 content:
                                     'هل أنت متأكد من رغبتك في إلغاء هذا الطلب؟',
-                                confirmText: 'إلغاء',
+                                confirmText: 'إلغاء الطلب',
                                 onConfirm: () {
                                   context
                                       .read<OrderCubit>()
