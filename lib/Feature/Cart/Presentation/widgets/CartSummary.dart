@@ -3,10 +3,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:tasteify/Core/utils/colors.dart';
-import 'package:tasteify/Feature/Cart/ViewModel/Cubit/cart_cubit.dart';
+import 'package:tasteify/Feature/Cart/ViewModel/cubit/cart_cubit.dart';
 import 'package:tasteify/Feature/Cart/ViewModel/Model/cartModel.dart';
 import 'package:tasteify/Feature/Order/presentation/viewModel/cubit/order_cubit.dart';
 import 'package:tasteify/Feature/Order/presentation/views/OrderDetailsView.dart';
+import 'package:tasteify/Feature/address/viewModel/cubit/address_cubit.dart';
 
 class CartSummary extends StatelessWidget {
   final CartModel cart;
@@ -143,12 +144,26 @@ class _CheckoutButton extends StatelessWidget {
     return Expanded(
       child: GestureDetector(
         onTap: () {
+          final addressState = context.read<AddressCubit>().state;
+          int defaultAddressId = 0;
+
+          if (addressState is AddressLoaded && addressState.addresses.isNotEmpty) {
+            defaultAddressId = addressState.addresses.firstWhere(
+              (element) => element.isDefault,
+              orElse: () => addressState.addresses.first,
+            ).id;
+          }
+
           Navigator.push(
             context,
             MaterialPageRoute(
-              builder: (_) => BlocProvider.value(
-                value: context.read<OrderCubit>(),
-                child: OrderDetailsView(addressId: 10),
+              builder: (_) => MultiBlocProvider(
+                providers: [
+                  BlocProvider.value(value: context.read<OrderCubit>()),
+                  BlocProvider.value(value: context.read<AddressCubit>()),
+                  BlocProvider.value(value: context.read<CartCubit>()),
+                ],
+                child: OrderDetailsView(addressId: defaultAddressId),
               ),
             ),
           );
