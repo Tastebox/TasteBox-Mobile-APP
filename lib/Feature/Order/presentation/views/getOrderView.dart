@@ -1,4 +1,3 @@
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -36,8 +35,7 @@ class _GetOrderViewState extends State<GetOrderView> {
         builder: (context, state) {
           if (state is GetOrderByIdLoading) {
             return const Center(
-              child: CircularProgressIndicator(
-                  color: AppColors.primaryRed),
+              child: CircularProgressIndicator(color: AppColors.primaryRed),
             );
           }
 
@@ -46,19 +44,15 @@ class _GetOrderViewState extends State<GetOrderView> {
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Icon(Icons.error_outline,
-                      color: AppColors.error, size: 60.sp),
+                  Icon(Icons.error_outline, color: AppColors.error, size: 60.sp),
                   SizedBox(height: 16.h),
-                  Text(state.error,
-                      style: AppTextStyles.bodyStyle),
+                  Text(state.error, style: AppTextStyles.bodyStyle),
                   SizedBox(height: 16.h),
                   ElevatedButton(
-                    onPressed: () => context
-                        .read<OrderCubit>()
-                        .getOrderById(widget.orderId),
+                    onPressed: () =>
+                        context.read<OrderCubit>().getOrderById(widget.orderId),
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.primaryRed,
-                    ),
+                        backgroundColor: AppColors.primaryRed),
                     child: Text('إعادة المحاولة',
                         style: AppTextStyles.bodyStyle
                             .copyWith(color: Colors.white)),
@@ -70,25 +64,18 @@ class _GetOrderViewState extends State<GetOrderView> {
 
           if (state is GetOrderByIdSuccess) {
             final order = state.order;
+
             return SingleChildScrollView(
-              padding: EdgeInsets.symmetric(
-                  horizontal: 16.w, vertical: 16.h),
+              padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // ── بطاقة معلومات الطلب ──────────────────
                   _SectionCard(
                     title: 'معلومات الطلب',
                     child: Column(
                       children: [
-                        _InfoRow(
-                          label: 'رقم الطلب:',
-                          value: '#${order.id}',
-                        ),
-                        _InfoRow(
-                          label: 'طريقة الدفع:',
-                          value: order.paymentMethod,
-                        ),
+                        _InfoRow(label: 'رقم الطلب:', value: '#${order.id}'),
+                        _InfoRow(label: 'طريقة الدفع:', value: order.paymentMethod),
                         _InfoRow(
                           label: 'التاريخ:',
                           value: DateFormat('yyyy/MM/dd – hh:mm a')
@@ -99,18 +86,12 @@ class _GetOrderViewState extends State<GetOrderView> {
                           value: _statusLabel(order.status),
                           valueColor: _statusColor(order.status),
                         ),
-                        if (order.notes != null &&
-                            order.notes!.isNotEmpty)
-                          _InfoRow(
-                              label: 'ملاحظات:',
-                              value: order.notes!),
+                        if (order.notes != null && order.notes!.isNotEmpty)
+                          _InfoRow(label: 'ملاحظات:', value: order.notes!),
                       ],
                     ),
                   ),
-
                   SizedBox(height: 16.h),
-
-                  // ── المنتجات ─────────────────────────────
                   _SectionCard(
                     title: 'المنتجات',
                     child: Column(
@@ -119,19 +100,14 @@ class _GetOrderViewState extends State<GetOrderView> {
                           .toList(),
                     ),
                   ),
-
                   SizedBox(height: 16.h),
-
-                  // ── الإجمالي ─────────────────────────────
                   _SectionCard(
                     title: 'الإجمالي',
                     child: Row(
-                      mainAxisAlignment:
-                      MainAxisAlignment.spaceBetween,
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         Text('إجمالي الطلب:',
-                            style: AppTextStyles.bodyStyle
-                                .copyWith(fontSize: 16.sp)),
+                            style: AppTextStyles.bodyStyle.copyWith(fontSize: 16.sp)),
                         Text(
                           '${order.totalPrice.toStringAsFixed(2)} جم',
                           style: AppTextStyles.bodyStyle.copyWith(
@@ -143,57 +119,11 @@ class _GetOrderViewState extends State<GetOrderView> {
                       ],
                     ),
                   ),
-
-                  // ── زر الإلغاء ────────────────────────────
-                  if (order.status.toLowerCase() == 'pending') ...[
-                    SizedBox(height: 24.h),
-                    BlocBuilder<OrderCubit, OrderState>(
-                      builder: (context, cancelState) {
-                        final isCancelling =
-                        cancelState is CancelOrderLoading;
-                        return SizedBox(
-                          width: double.infinity,
-                          child: ElevatedButton(
-                            onPressed: isCancelling
-                                ? null
-                                : () => context
-                                .read<OrderCubit>()
-                                .cancelOrder(order.id),
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor:
-                              AppColors.primaryRed,
-                              disabledBackgroundColor:
-                              AppColors.paleRed,
-                              shape: RoundedRectangleBorder(
-                                borderRadius:
-                                BorderRadius.circular(30.r),
-                              ),
-                              padding: EdgeInsets.symmetric(
-                                  vertical: 14.h),
-                            ),
-                            child: isCancelling
-                                ? const CircularProgressIndicator(
-                                color: Colors.white)
-                                : Text(
-                              'إلغاء الطلب',
-                              style: AppTextStyles.bodyStyle
-                                  .copyWith(
-                                color: Colors.white,
-                                fontSize: 16.sp,
-                              ),
-                            ),
-                          ),
-                        );
-                      },
-                    ),
-                  ],
-
                   SizedBox(height: 20.h),
                 ],
               ),
             );
           }
-
           return const SizedBox();
         },
       ),
@@ -247,8 +177,7 @@ class _SectionCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(title,
-              style: AppTextStyles.subtitleStyle
-                  .copyWith(fontSize: 16.sp)),
+              style: AppTextStyles.subtitleStyle.copyWith(fontSize: 16.sp)),
           Divider(color: AppColors.greyBorder, height: 20.h),
           child,
         ],
@@ -261,8 +190,7 @@ class _InfoRow extends StatelessWidget {
   final String label;
   final String value;
   final Color? valueColor;
-  const _InfoRow(
-      {required this.label, required this.value, this.valueColor});
+  const _InfoRow({required this.label, required this.value, this.valueColor});
 
   @override
   Widget build(BuildContext context) {
@@ -276,8 +204,7 @@ class _InfoRow extends StatelessWidget {
                   .copyWith(color: AppColors.greyText, fontSize: 14.sp)),
           Text(value,
               style: AppTextStyles.bodyStyle.copyWith(
-                  color: valueColor ?? AppColors.blackText,
-                  fontSize: 14.sp)),
+                  color: valueColor ?? AppColors.blackText, fontSize: 14.sp)),
         ],
       ),
     );
@@ -296,21 +223,19 @@ class _OrderItemRow extends StatelessWidget {
         children: [
           Expanded(
             child: Text(item.productName,
-                style: AppTextStyles.bodyStyle
-                    .copyWith(fontSize: 14.sp)),
+                style: AppTextStyles.bodyStyle.copyWith(fontSize: 14.sp)),
           ),
           Text('× ${item.quantity}',
-              style: AppTextStyles.bodyStyle.copyWith(
-                  color: AppColors.greyText, fontSize: 13.sp)),
+              style: AppTextStyles.bodyStyle
+                  .copyWith(color: AppColors.greyText, fontSize: 13.sp)),
           SizedBox(width: 16.w),
           Text(
             '${(item.price * item.quantity).toStringAsFixed(2)} جم',
-            style: AppTextStyles.bodyStyle.copyWith(
-                color: AppColors.primaryRed, fontSize: 14.sp),
+            style: AppTextStyles.bodyStyle
+                .copyWith(color: AppColors.primaryRed, fontSize: 14.sp),
           ),
         ],
       ),
     );
   }
 }
-

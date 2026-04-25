@@ -140,6 +140,7 @@ class OrderCubit extends Cubit<OrderState> {
 
       if (response.statusCode == 200) {
         emit(CancelOrderSuccess());
+        await getOrderById(orderId);
       } else {
         emit(CancelOrderError(error: 'فشل إلغاء الطلب'));
       }
@@ -148,7 +149,6 @@ class OrderCubit extends Cubit<OrderState> {
       emit(CancelOrderError(error: _parseError(e)));
     }
   }
-  
   String _parseError(dynamic e) {
     if (e is DioException) {
       final data = e.response?.data;
