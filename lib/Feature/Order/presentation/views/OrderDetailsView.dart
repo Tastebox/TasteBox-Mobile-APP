@@ -52,8 +52,8 @@ class _OrderDetailsViewState extends State<OrderDetailsView> {
         listener: (context, state) {
           if (state is CreateOrderSuccess) {
             ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(
-                content: Text('تم إرسال طلبك بنجاح ✅'),
+               SnackBar(
+                content: Text('اوردرك اتطلب بنجاح',style: AppTextStyles.bodyStyle),
                 backgroundColor: AppColors.success,
               ),
             );
