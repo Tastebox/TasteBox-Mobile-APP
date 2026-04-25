@@ -5,6 +5,7 @@ import 'package:tasteify/Core/utils/appText.dart';
 import 'package:tasteify/Core/utils/colors.dart';
 import 'package:tasteify/Core/widgets/custAppBaar.dart';
 import 'package:tasteify/Feature/Auth/presentation/Screens/Login.dart';
+import 'package:tasteify/Feature/Order/presentation/views/orderView.dart';
 import 'package:tasteify/Feature/Profile/Presentation/Screens/ProfileView.dart';
 import 'package:tasteify/Feature/Settings/presentation/Widgets/setting_item.dart';
 
@@ -16,7 +17,6 @@ class SettingView extends StatefulWidget {
 }
 
 class _SettingViewState extends State<SettingView> {
-  bool _notificationsEnabled = true;
 
   @override
   Widget build(BuildContext context) {
@@ -48,7 +48,10 @@ class _SettingViewState extends State<SettingView> {
                 SettingItem(
                   icon: Icons.inventory_2_outlined,
                   title: 'طلباتي',
-                  onTap: () {},
+                  onTap: () {
+                    Navigator.push(context,
+                        MaterialPageRoute(builder: (context) => const OrderView()));
+                  },
                 ),
               ],
             ),

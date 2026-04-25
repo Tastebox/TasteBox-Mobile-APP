@@ -54,7 +54,7 @@ class Order {
     id: json['id'],
     status: json['status'] ?? '',
     paymentMethod: json['paymentMethod'] ?? '',
-    totalPrice: (json['totalPrice'] as num).toDouble(),
+    totalPrice: (json['totalAmount'] as num).toDouble(),
     notes: json['notes'],
     items: (json['items'] as List<dynamic>? ?? [])
         .map((e) => OrderItem.fromJson(e))
