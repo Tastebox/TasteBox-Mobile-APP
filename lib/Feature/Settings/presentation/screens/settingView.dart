@@ -4,6 +4,7 @@ import 'package:tasteify/Core/cache/cache_helper.dart';
 import 'package:tasteify/Core/utils/appText.dart';
 import 'package:tasteify/Core/utils/colors.dart';
 import 'package:tasteify/Core/widgets/custAppBaar.dart';
+import 'package:tasteify/Core/widgets/custom_dialog.dart';
 import 'package:tasteify/Feature/Auth/presentation/Screens/Login.dart';
 import 'package:tasteify/Feature/Order/presentation/views/orderView.dart';
 import 'package:tasteify/Feature/Profile/Presentation/Screens/ProfileView.dart';
@@ -17,7 +18,6 @@ class SettingView extends StatefulWidget {
 }
 
 class _SettingViewState extends State<SettingView> {
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -36,8 +36,10 @@ class _SettingViewState extends State<SettingView> {
                   icon: Icons.person_outline,
                   title: 'الملف الشخصي',
                   onTap: () {
-                    Navigator.push(context,
-                        MaterialPageRoute(builder: (context) => const ProfileView()));
+                    Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                            builder: (context) => const ProfileView()));
                   },
                 ),
                 SettingItem(
@@ -49,8 +51,10 @@ class _SettingViewState extends State<SettingView> {
                   icon: Icons.inventory_2_outlined,
                   title: 'طلباتي',
                   onTap: () {
-                    Navigator.push(context,
-                        MaterialPageRoute(builder: (context) => const OrderView()));
+                    Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                            builder: (context) => const OrderView()));
                   },
                 ),
               ],
@@ -72,18 +76,27 @@ class _SettingViewState extends State<SettingView> {
                   onTap: () {},
                 ),
                 SettingItem(
-                  icon: Icons.logout,
-                  title: 'تسجيل الخروج',
-                    onTap: () async {
-                      await CacheHelper().clearAllUserData();
-
-                      Navigator.pushAndRemoveUntil(
-                        context,
-                        MaterialPageRoute(builder: (context) => LoginScreen()),
-                            (route) => false,
+                    icon: Icons.logout,
+                    title: 'تسجيل الخروج',
+                    onTap: () {
+                      showCustomDialog(
+                        context: context,
+                        title: 'تسجيل الخروج',
+                        content: 'هل أنت متأكد من رغبتك في تسجيل الخروج؟',
+                        confirmText: 'تسجيل خروج',
+                        onConfirm: () async {
+                          await CacheHelper().clearAllUserData();
+                          if (context.mounted) {
+                            Navigator.pushAndRemoveUntil(
+                              context,
+                              MaterialPageRoute(
+                                  builder: (context) => LoginScreen()),
+                              (route) => false,
+                            );
+                          }
+                        },
                       );
-                    }
-                ),
+                    }),
               ],
             ),
           ],

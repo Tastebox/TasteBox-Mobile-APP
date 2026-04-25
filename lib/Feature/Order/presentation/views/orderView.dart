@@ -6,6 +6,7 @@ import 'package:intl/intl.dart';
 import 'package:tasteify/Core/utils/appText.dart';
 import 'package:tasteify/Core/utils/colors.dart';
 import 'package:tasteify/Core/widgets/custAppBaar.dart';
+import 'package:tasteify/Core/widgets/custom_dialog.dart';
 import 'package:tasteify/Feature/Order/presentation/viewModel/cubit/order_cubit.dart';
 import 'package:tasteify/Feature/Order/presentation/viewModel/model/order_model.dart';
 import 'package:tasteify/Feature/Order/presentation/views/getOrderView.dart';
@@ -33,11 +34,15 @@ class _OrderViewState extends State<OrderView> {
         showBackButton: false,
       ),
       body: BlocBuilder<OrderCubit, OrderState>(
+        buildWhen: (previous, current) {
+          return current is GetOrdersLoading ||
+              current is GetOrdersSuccess ||
+              current is GetOrdersError;
+        },
         builder: (context, state) {
           if (state is GetOrdersLoading) {
             return const Center(
-              child: CircularProgressIndicator(
-                  color: AppColors.primaryRed),
+              child: CircularProgressIndicator(color: AppColors.primaryRed),
             );
           }
 
@@ -46,15 +51,12 @@ class _OrderViewState extends State<OrderView> {
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Icon(Icons.error_outline,
-                      color: AppColors.error, size: 60.sp),
+                  Icon(Icons.error_outline, color: AppColors.error, size: 60.sp),
                   SizedBox(height: 16.h),
-                  Text(state.error,
-                      style: AppTextStyles.bodyStyle),
+                  Text(state.error, style: AppTextStyles.bodyStyle),
                   SizedBox(height: 16.h),
                   ElevatedButton(
-                    onPressed: () =>
-                        context.read<OrderCubit>().getOrders(),
+                    onPressed: () => context.read<OrderCubit>().getOrders(),
                     style: ElevatedButton.styleFrom(
                       backgroundColor: AppColors.primaryRed,
                     ),
@@ -74,13 +76,11 @@ class _OrderViewState extends State<OrderView> {
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     Icon(Icons.receipt_long_outlined,
-                        size: 80.sp,
-                        color: AppColors.greyText),
+                        size: 80.sp, color: AppColors.greyText),
                     SizedBox(height: 16.h),
                     Text('لا توجد طلبات حتى الآن',
                         style: AppTextStyles.subtitleStyle
-                            .copyWith(
-                            color: AppColors.greyText)),
+                            .copyWith(color: AppColors.greyText)),
                   ],
                 ),
               );
@@ -88,14 +88,11 @@ class _OrderViewState extends State<OrderView> {
 
             return RefreshIndicator(
               color: AppColors.primaryRed,
-              onRefresh: () =>
-                  context.read<OrderCubit>().getOrders(),
+              onRefresh: () => context.read<OrderCubit>().getOrders(),
               child: ListView.separated(
-                padding: EdgeInsets.symmetric(
-                    horizontal: 16.w, vertical: 16.h),
+                padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
                 itemCount: state.orders.length,
-                separatorBuilder: (_, __) =>
-                    SizedBox(height: 12.h),
+                separatorBuilder: (_, __) => SizedBox(height: 12.h),
                 itemBuilder: (context, index) {
                   final order = state.orders[index];
                   return _OrderCard(order: order);
@@ -146,15 +143,20 @@ class _OrderCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
-      onTap: () => Navigator.push(
-        context,
-        MaterialPageRoute(
-          builder: (_) => BlocProvider.value(
-            value: context.read<OrderCubit>(),
-            child: GetOrderView(orderId: order.id),
+      onTap: () async {
+        await Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (_) => BlocProvider.value(
+              value: context.read<OrderCubit>(),
+              child: GetOrderView(orderId: order.id),
+            ),
           ),
-        ),
-      ),
+        );
+        if (context.mounted) {
+          context.read<OrderCubit>().getOrders();
+        }
+      },
       child: Container(
         padding: EdgeInsets.all(16.w),
         decoration: BoxDecoration(
@@ -164,26 +166,20 @@ class _OrderCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // رقم الطلب والحالة
             Row(
-              mainAxisAlignment:
-              MainAxisAlignment.spaceBetween,
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
                   'طلب #${order.id}',
-                  style: AppTextStyles.subtitleStyle
-                      .copyWith(fontSize: 16.sp),
+                  style: AppTextStyles.subtitleStyle.copyWith(fontSize: 16.sp),
                 ),
                 Container(
-                  padding: EdgeInsets.symmetric(
-                      horizontal: 10.w, vertical: 4.h),
+                  padding:
+                      EdgeInsets.symmetric(horizontal: 10.w, vertical: 4.h),
                   decoration: BoxDecoration(
-                    color: _statusColor(order.status)
-                        .withOpacity(0.1),
-                    borderRadius:
-                    BorderRadius.circular(20.r),
-                    border: Border.all(
-                        color: _statusColor(order.status)),
+                    color: _statusColor(order.status).withOpacity(0.1),
+                    borderRadius: BorderRadius.circular(20.r),
+                    border: Border.all(color: _statusColor(order.status)),
                   ),
                   child: Text(
                     _statusLabel(order.status),
@@ -195,28 +191,19 @@ class _OrderCard extends StatelessWidget {
                 ),
               ],
             ),
-
             SizedBox(height: 8.h),
-
-            // التاريخ
             Text(
-              DateFormat('yyyy/MM/dd – hh:mm a')
-                  .format(order.createdAt),
-              style: AppTextStyles.bodyStyle.copyWith(
-                  color: AppColors.greyText, fontSize: 12.sp),
+              DateFormat('yyyy/MM/dd – hh:mm a').format(order.createdAt),
+              style: AppTextStyles.bodyStyle
+                  .copyWith(color: AppColors.greyText, fontSize: 12.sp),
             ),
-
             SizedBox(height: 8.h),
-
-            // عدد المنتجات والإجمالي
             Row(
-              mainAxisAlignment:
-              MainAxisAlignment.spaceBetween,
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
-                  '${order.items.length} منتج',
-                  style: AppTextStyles.bodyStyle.copyWith(
-                      fontSize: 13.sp),
+                  '${order.itemsCount} منتج',
+                  style: AppTextStyles.bodyStyle.copyWith(fontSize: 13.sp),
                 ),
                 Text(
                   '${order.totalPrice.toStringAsFixed(2)} جم',
@@ -227,46 +214,46 @@ class _OrderCard extends StatelessWidget {
                 ),
               ],
             ),
-
-            // زر الإلغاء إذا كان الطلب pending
             if (order.status.toLowerCase() == 'pending') ...[
               SizedBox(height: 12.h),
               BlocBuilder<OrderCubit, OrderState>(
                 builder: (context, state) {
-                  final isCancelling =
-                  state is CancelOrderLoading;
+                  final isCancelling = state is CancelOrderLoading;
                   return SizedBox(
                     width: double.infinity,
                     child: OutlinedButton(
                       onPressed: isCancelling
                           ? null
-                          : () => context
-                          .read<OrderCubit>()
-                          .cancelOrder(order.id),
+                          : () {
+                              showCustomDialog(
+                                context: context,
+                                title: 'إلغاء الطلب',
+                                content: 'هل أنت متأكد من رغبتك في إلغاء هذا الطلب؟',
+                                confirmText: 'نعم، إلغاء',
+                                onConfirm: () {
+                                  context.read<OrderCubit>().cancelOrder(order.id);
+                                },
+                              );
+                            },
                       style: OutlinedButton.styleFrom(
-                        side: const BorderSide(
-                            color: AppColors.primaryRed),
+                        side: const BorderSide(color: AppColors.primaryRed),
                         shape: RoundedRectangleBorder(
-                          borderRadius:
-                          BorderRadius.circular(8.r),
+                          borderRadius: BorderRadius.circular(8.r),
                         ),
                       ),
                       child: isCancelling
                           ? const SizedBox(
-                          height: 18,
-                          width: 18,
-                          child: CircularProgressIndicator(
-                              strokeWidth: 2,
-                              color:
-                              AppColors.primaryRed))
+                              height: 18,
+                              width: 18,
+                              child: CircularProgressIndicator(
+                                  strokeWidth: 2, color: AppColors.primaryRed))
                           : Text(
-                        'إلغاء الطلب',
-                        style: AppTextStyles.bodyStyle
-                            .copyWith(
-                          color: AppColors.primaryRed,
-                          fontSize: 14.sp,
-                        ),
-                      ),
+                              'إلغاء الطلب',
+                              style: AppTextStyles.bodyStyle.copyWith(
+                                color: AppColors.primaryRed,
+                                fontSize: 14.sp,
+                              ),
+                            ),
                     ),
                   );
                 },
@@ -278,4 +265,3 @@ class _OrderCard extends StatelessWidget {
     );
   }
 }
-

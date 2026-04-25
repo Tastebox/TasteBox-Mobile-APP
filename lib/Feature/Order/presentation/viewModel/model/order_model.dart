@@ -24,10 +24,10 @@ class OrderItem {
   });
 
   factory OrderItem.fromJson(Map<String, dynamic> json) => OrderItem(
-    productId: json['productId'],
-    productName: json['productName'],
-    quantity: json['quantity'],
-    price: (json['price'] as num).toDouble(),
+    productId: json['productId'] ?? 0,
+    productName: json['productName'] ?? '',
+    quantity: (json['quantity'] as num?)?.toInt() ?? 0,
+    price: (json['unitPrice'] as num?)?.toDouble() ?? 0.0,
   );
 }
 
@@ -39,6 +39,7 @@ class Order {
   final String? notes;
   final List<OrderItem> items;
   final DateTime createdAt;
+  final int itemsCount;
 
   Order({
     required this.id,
@@ -48,17 +49,30 @@ class Order {
     this.notes,
     required this.items,
     required this.createdAt,
+    required this.itemsCount,
   });
 
-  factory Order.fromJson(Map<String, dynamic> json) => Order(
-    id: json['id'],
-    status: json['status'] ?? '',
-    paymentMethod: json['paymentMethod'] ?? '',
-    totalPrice: (json['totalAmount'] as num).toDouble(),
-    notes: json['notes'],
-    items: (json['items'] as List<dynamic>? ?? [])
-        .map((e) => OrderItem.fromJson(e))
-        .toList(),
-    createdAt: DateTime.tryParse(json['createdAt'] ?? '') ?? DateTime.now(),
-  );
+  factory Order.fromJson(Map<String, dynamic> json) {
+    var itemsList = <OrderItem>[];
+    if (json['orderItems'] != null) {
+      itemsList = (json['orderItems'] as List)
+          .map((e) => OrderItem.fromJson(e))
+          .toList();
+    } else if (json['items'] != null) {
+      itemsList = (json['items'] as List)
+          .map((e) => OrderItem.fromJson(e))
+          .toList();
+    }
+
+    return Order(
+      id: json['id'],
+      status: json['status'] ?? '',
+      paymentMethod: json['paymentMethod'] ?? '',
+      totalPrice: (json['totalAmount'] as num?)?.toDouble() ?? 0.0,
+      notes: json['notes'],
+      items: itemsList,
+      createdAt: DateTime.tryParse(json['orderDate'] ?? json['createdAt'] ?? '') ?? DateTime.now(),
+      itemsCount: (json['itemsCount'] as num?)?.toInt() ?? itemsList.length,
+    );
+  }
 }
