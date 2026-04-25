@@ -5,7 +5,8 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:tasteify/Core/utils/colors.dart';
 import 'package:tasteify/Feature/Cart/ViewModel/Cubit/cart_cubit.dart';
 import 'package:tasteify/Feature/Cart/ViewModel/Model/cartModel.dart';
-import 'package:tasteify/Feature/Order/presentation/views/orderView.dart';
+import 'package:tasteify/Feature/Order/presentation/viewModel/cubit/order_cubit.dart';
+import 'package:tasteify/Feature/Order/presentation/views/OrderDetailsView.dart';
 
 class CartSummary extends StatelessWidget {
   final CartModel cart;
@@ -142,7 +143,15 @@ class _CheckoutButton extends StatelessWidget {
     return Expanded(
       child: GestureDetector(
         onTap: () {
-          Navigator.push(context, MaterialPageRoute(builder: (context)=> OrderDetailsView()));
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (_) => BlocProvider.value(
+                value: context.read<OrderCubit>(),
+                child: OrderDetailsView(addressId: 10),
+              ),
+            ),
+          );
         },
         child: Container(
           padding: EdgeInsets.symmetric(vertical: 14.h),

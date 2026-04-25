@@ -10,6 +10,7 @@ import 'package:tasteify/Feature/Cart/ViewModel/cubit/cart_cubit.dart';
 import 'package:tasteify/Feature/Categories/ViewModel/cubit/categories_cubit.dart';
 import 'package:tasteify/Feature/Favourite/ViewModel/Cubit/fav_cubit.dart';
 import 'package:tasteify/Feature/Notification/ViewModel/Cubit/notification_cubit.dart';
+import 'package:tasteify/Feature/Order/presentation/viewModel/cubit/order_cubit.dart';
 import 'package:tasteify/Feature/Profile/modelView/Cubit/profile_cubit.dart';
 import 'package:tasteify/Feature/address/viewModel/cubit/address_cubit.dart';
 import 'package:tasteify/Feature/productdetails/viewmodel/cubit/product_details_cubit.dart';
@@ -93,6 +94,7 @@ class _MyAppState extends State<MyApp> {
           BlocProvider(create: (_) => CartCubit()),
           BlocProvider(create: (_) => AddressCubit()),
           BlocProvider(create: (_) => ProfileCubit()),
+          BlocProvider(create: (_) => OrderCubit()),
         ],
         child: MaterialApp(
           debugShowCheckedModeBanner: false,

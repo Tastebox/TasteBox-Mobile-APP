@@ -1,253 +1,281 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:intl/intl.dart';
 import 'package:tasteify/Core/utils/appText.dart';
 import 'package:tasteify/Core/utils/colors.dart';
-import 'package:tasteify/Core/widgets/custAppBaar.dart'; // غير المسار حسب مشروعك
+import 'package:tasteify/Core/widgets/custAppBaar.dart';
+import 'package:tasteify/Feature/Order/presentation/viewModel/cubit/order_cubit.dart';
+import 'package:tasteify/Feature/Order/presentation/viewModel/model/order_model.dart';
+import 'package:tasteify/Feature/Order/presentation/views/getOrderView.dart';
 
-class OrderDetailsView extends StatelessWidget {
-  const OrderDetailsView({super.key});
+class OrderView extends StatefulWidget {
+  const OrderView({super.key});
+
+  @override
+  State<OrderView> createState() => _OrderViewState();
+}
+
+class _OrderViewState extends State<OrderView> {
+  @override
+  void initState() {
+    super.initState();
+    context.read<OrderCubit>().getOrders();
+  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.white,
       appBar: const CustomAppBar(
-        title: 'التوصيل',
-        showBackButton: true, // أو false حسب رغبتك
+        title: 'طلباتي',
+        showBackButton: false,
       ),
-      body: SingleChildScrollView(
-        padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
+      body: BlocBuilder<OrderCubit, OrderState>(
+        builder: (context, state) {
+          if (state is GetOrdersLoading) {
+            return const Center(
+              child: CircularProgressIndicator(
+                  color: AppColors.primaryRed),
+            );
+          }
+
+          if (state is GetOrdersError) {
+            return Center(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(Icons.error_outline,
+                      color: AppColors.error, size: 60.sp),
+                  SizedBox(height: 16.h),
+                  Text(state.error,
+                      style: AppTextStyles.bodyStyle),
+                  SizedBox(height: 16.h),
+                  ElevatedButton(
+                    onPressed: () =>
+                        context.read<OrderCubit>().getOrders(),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: AppColors.primaryRed,
+                    ),
+                    child: Text('إعادة المحاولة',
+                        style: AppTextStyles.bodyStyle
+                            .copyWith(color: Colors.white)),
+                  ),
+                ],
+              ),
+            );
+          }
+
+          if (state is GetOrdersSuccess) {
+            if (state.orders.isEmpty) {
+              return Center(
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Icon(Icons.receipt_long_outlined,
+                        size: 80.sp,
+                        color: AppColors.greyText),
+                    SizedBox(height: 16.h),
+                    Text('لا توجد طلبات حتى الآن',
+                        style: AppTextStyles.subtitleStyle
+                            .copyWith(
+                            color: AppColors.greyText)),
+                  ],
+                ),
+              );
+            }
+
+            return RefreshIndicator(
+              color: AppColors.primaryRed,
+              onRefresh: () =>
+                  context.read<OrderCubit>().getOrders(),
+              child: ListView.separated(
+                padding: EdgeInsets.symmetric(
+                    horizontal: 16.w, vertical: 16.h),
+                itemCount: state.orders.length,
+                separatorBuilder: (_, __) =>
+                    SizedBox(height: 12.h),
+                itemBuilder: (context, index) {
+                  final order = state.orders[index];
+                  return _OrderCard(order: order);
+                },
+              ),
+            );
+          }
+
+          return const SizedBox();
+        },
+      ),
+    );
+  }
+}
+
+class _OrderCard extends StatelessWidget {
+  final Order order;
+  const _OrderCard({required this.order});
+
+  Color _statusColor(String status) {
+    switch (status.toLowerCase()) {
+      case 'delivered':
+        return AppColors.success;
+      case 'cancelled':
+        return AppColors.error;
+      case 'pending':
+        return AppColors.warning;
+      default:
+        return AppColors.info;
+    }
+  }
+
+  String _statusLabel(String status) {
+    switch (status.toLowerCase()) {
+      case 'delivered':
+        return 'تم التوصيل';
+      case 'cancelled':
+        return 'ملغي';
+      case 'pending':
+        return 'قيد الانتظار';
+      case 'processing':
+        return 'جاري التجهيز';
+      default:
+        return status;
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: () => Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (_) => BlocProvider.value(
+            value: context.read<OrderCubit>(),
+            child: GetOrderView(orderId: order.id),
+          ),
+        ),
+      ),
+      child: Container(
+        padding: EdgeInsets.all(16.w),
+        decoration: BoxDecoration(
+          border: Border.all(color: AppColors.greyBorder),
+          borderRadius: BorderRadius.circular(12.r),
+        ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // عنوان: اختر الطريقة
-            Text(
-              'اختر الطريقه:',
-              style: AppTextStyles.subtitleStyle.copyWith(fontSize: 18.sp),
-            ),
-            SizedBox(height: 12.h),
-
-            // خيارات التوصيل
+            // رقم الطلب والحالة
             Row(
+              mainAxisAlignment:
+              MainAxisAlignment.spaceBetween,
               children: [
-                // استلام فرع
-                Expanded(
-                  child: _buildDeliveryOption(
-                    text: 'استلام فرع',
-                    isSelected: false,
-                  ),
+                Text(
+                  'طلب #${order.id}',
+                  style: AppTextStyles.subtitleStyle
+                      .copyWith(fontSize: 16.sp),
                 ),
-                SizedBox(width: 12.w),
-                // توصيل للمنزل
-                Expanded(
-                  child: _buildDeliveryOption(
-                    text: 'توصيل للمنزل',
-                    isSelected: true,
+                Container(
+                  padding: EdgeInsets.symmetric(
+                      horizontal: 10.w, vertical: 4.h),
+                  decoration: BoxDecoration(
+                    color: _statusColor(order.status)
+                        .withOpacity(0.1),
+                    borderRadius:
+                    BorderRadius.circular(20.r),
+                    border: Border.all(
+                        color: _statusColor(order.status)),
+                  ),
+                  child: Text(
+                    _statusLabel(order.status),
+                    style: AppTextStyles.bodyStyle.copyWith(
+                      color: _statusColor(order.status),
+                      fontSize: 12.sp,
+                    ),
                   ),
                 ),
               ],
             ),
 
-            SizedBox(height: 24.h),
+            SizedBox(height: 8.h),
 
-            // عنوان: اختر العنوان
+            // التاريخ
             Text(
-              'اختر العنوان:',
-              style: AppTextStyles.subtitleStyle.copyWith(fontSize: 18.sp),
+              DateFormat('yyyy/MM/dd – hh:mm a')
+                  .format(order.createdAt),
+              style: AppTextStyles.bodyStyle.copyWith(
+                  color: AppColors.greyText, fontSize: 12.sp),
             ),
-            SizedBox(height: 12.h),
 
-            // بطاقة العنوان
-            Container(
-              padding: EdgeInsets.all(16.w),
-              decoration: BoxDecoration(
-                border: Border.all(color: AppColors.greyBorder),
-                borderRadius: BorderRadius.circular(12.r),
-              ),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  // Radio button
-                  Container(
-                    width: 24.w,
-                    height: 24.w,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      border: Border.all(color: AppColors.primaryRed, width: 2),
-                    ),
-                    child: Center(
-                      child: Container(
-                        width: 12.w,
-                        height: 12.w,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
+            SizedBox(height: 8.h),
+
+            // عدد المنتجات والإجمالي
+            Row(
+              mainAxisAlignment:
+              MainAxisAlignment.spaceBetween,
+              children: [
+                Text(
+                  '${order.items.length} منتج',
+                  style: AppTextStyles.bodyStyle.copyWith(
+                      fontSize: 13.sp),
+                ),
+                Text(
+                  '${order.totalPrice.toStringAsFixed(2)} جم',
+                  style: AppTextStyles.bodyStyle.copyWith(
+                    color: AppColors.primaryRed,
+                    fontSize: 15.sp,
+                  ),
+                ),
+              ],
+            ),
+
+            // زر الإلغاء إذا كان الطلب pending
+            if (order.status.toLowerCase() == 'pending') ...[
+              SizedBox(height: 12.h),
+              BlocBuilder<OrderCubit, OrderState>(
+                builder: (context, state) {
+                  final isCancelling =
+                  state is CancelOrderLoading;
+                  return SizedBox(
+                    width: double.infinity,
+                    child: OutlinedButton(
+                      onPressed: isCancelling
+                          ? null
+                          : () => context
+                          .read<OrderCubit>()
+                          .cancelOrder(order.id),
+                      style: OutlinedButton.styleFrom(
+                        side: const BorderSide(
+                            color: AppColors.primaryRed),
+                        shape: RoundedRectangleBorder(
+                          borderRadius:
+                          BorderRadius.circular(8.r),
+                        ),
+                      ),
+                      child: isCancelling
+                          ? const SizedBox(
+                          height: 18,
+                          width: 18,
+                          child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                              color:
+                              AppColors.primaryRed))
+                          : Text(
+                        'إلغاء الطلب',
+                        style: AppTextStyles.bodyStyle
+                            .copyWith(
                           color: AppColors.primaryRed,
+                          fontSize: 14.sp,
                         ),
                       ),
                     ),
-                  ),
-                  SizedBox(width: 16.w),
-                  // العنوان
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        _buildAddressRow('المنطقه :', 'ابو شاهين'),
-                        _buildAddressRow('شارع :', 'اكتوبر'),
-                        _buildAddressRow('تفاصيل :', 'بجوار الاسناوي'),
-                        _buildAddressRow('الدور :', '1'),
-                        _buildAddressRow('شقه :', '1'),
-                      ],
-                    ),
-                  ),
-                ],
+                  );
+                },
               ),
-            ),
-
-            SizedBox(height: 12.h),
-
-            // زر تغيير العنوان
-            Center(
-              child: TextButton(
-                onPressed: () {},
-                style: TextButton.styleFrom(
-                  backgroundColor: AppColors.primaryRed,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(30.r),
-                  ),
-                  padding: EdgeInsets.symmetric(horizontal: 32.w, vertical: 12.h),
-                ),
-                child: Text(
-                  'تغيير العنوان؟',
-                  style: AppTextStyles.bodyStyle.copyWith(
-                    color: Colors.white,
-                    fontSize: 16.sp,
-                  ),
-                ),
-              ),
-            ),
-
-            SizedBox(height: 32.h),
-
-            // رسوم التوصيل والإجمالي
-            _buildPriceRow('رسوم التوصيل', '30.0 جم'),
-            SizedBox(height: 8.h),
-            _buildPriceRow('الإجمالي', '38.10 جم', isTotal: true),
-
-            SizedBox(height: 40.h),
-
-            // زر الاستمرار
-            SizedBox(
-              width: double.infinity,
-              child: ElevatedButton(
-                onPressed: () {},
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.primaryRed,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(30.r),
-                  ),
-                  padding: EdgeInsets.symmetric(vertical: 16.h),
-                ),
-                child: Text(
-                  'الاستمرار إلى الدفع',
-                  style: AppTextStyles.bodyStyle.copyWith(
-                    color: Colors.white,
-                    fontSize: 18.sp,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-              ),
-            ),
+            ],
           ],
         ),
       ),
     );
   }
-
-  // Widget لخيار التوصيل
-  Widget _buildDeliveryOption({required String text, required bool isSelected}) {
-    return Container(
-      padding: EdgeInsets.symmetric(vertical: 14.h),
-      decoration: BoxDecoration(
-        border: Border.all(
-          color: isSelected ? AppColors.primaryRed : AppColors.greyBorder,
-          width: isSelected ? 2 : 1,
-        ),
-        borderRadius: BorderRadius.circular(12.r),
-        color: isSelected ? AppColors.lightRedBackground : Colors.white,
-      ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Text(
-            text,
-            style: AppTextStyles.bodyStyle.copyWith(
-              color: isSelected ? AppColors.primaryRed : AppColors.blackText,
-              fontSize: 15.sp,
-            ),
-          ),
-          SizedBox(width: 8.w),
-          Icon(
-            isSelected ? Icons.check_circle : Icons.circle_outlined,
-            color: isSelected ? AppColors.primaryRed : AppColors.greyText,
-            size: 22.sp,
-          ),
-        ],
-      ),
-    );
-  }
-
-  // Widget لسطر العنوان
-  Widget _buildAddressRow(String label, String value) {
-    return Padding(
-      padding: EdgeInsets.only(bottom: 6.h),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            label,
-            style: AppTextStyles.bodyStyle.copyWith(
-              color: AppColors.greyText,
-              fontSize: 14.sp,
-            ),
-          ),
-          SizedBox(width: 8.w),
-          Expanded(
-            child: Text(
-              value,
-              style: AppTextStyles.bodyStyle.copyWith(
-                fontSize: 14.sp,
-                color: AppColors.blackText,
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  // Widget للسعر
-  Widget _buildPriceRow(String label, String amount, {bool isTotal = false}) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: [
-        Text(
-          label,
-          style: AppTextStyles.bodyStyle.copyWith(
-            fontSize: isTotal ? 17.sp : 15.sp,
-            color: isTotal ? AppColors.blackText : AppColors.greyText,
-            fontWeight: isTotal ? FontWeight.bold : FontWeight.w500,
-          ),
-        ),
-        Text(
-          amount,
-          style: AppTextStyles.bodyStyle.copyWith(
-            fontSize: isTotal ? 17.sp : 15.sp,
-            color: isTotal ? AppColors.primaryRed : AppColors.blackText,
-            fontWeight: isTotal ? FontWeight.bold : FontWeight.w500,
-          ),
-        ),
-      ],
-    );
-  }
 }
+
