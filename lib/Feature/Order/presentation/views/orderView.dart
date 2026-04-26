@@ -258,6 +258,7 @@ class _OrderCard extends StatelessWidget {
                                   context
                                       .read<OrderCubit>()
                                       .cancelOrder(order.id);
+                                  context.read<OrderCubit>().getOrders();
                                 },
                               );
                             },
