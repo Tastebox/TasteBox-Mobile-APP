@@ -97,9 +97,6 @@ class AuthCubit extends Cubit<AuthState> {
   }) async {
     emit(RegisterLoading());
     try {
-      print(" REGISTER REQUEST: $email");
-      print(" URL: ${Constant.baseUrl}authentication/register");
-
       final response = await _dio.post(
         '${Constant.baseUrl}authentication/register',
         options: Options(headers: _headers),
@@ -118,12 +115,6 @@ class AuthCubit extends Cubit<AuthState> {
         emit(RegisterError(error: 'خطأ في إنشاء الحساب'));
       }
     } catch (e) {
-      print(" REGISTER ERROR: $e");
-      if (e is DioException) {
-        print(" STATUS: ${e.response?.statusCode}");
-        print(" DATA: ${e.response?.data}");
-        print(" MESSAGE: ${e.message}");
-      }
       emit(RegisterError(error: _parseError(e)));
     }
   }
@@ -173,17 +164,11 @@ class AuthCubit extends Cubit<AuthState> {
   Future<void> forgotPasswordSendOtp({required String email}) async {
     emit(ForgotPasswordSendOtpLoading());
     try {
-      print(" FORGOT PASSWORD REQUEST: $email");
-      print(" URL: ${Constant.baseUrl}authentication/forgot-password/send-otp");
-
       final response = await _dio.post(
         '${Constant.baseUrl}authentication/forgot-password/send-otp',
         options: Options(headers: _headers),
         data: {'email': email},
       );
-
-      print(" FORGOT STATUS: ${response.statusCode}");
-      print(" FORGOT RESPONSE: ${response.data}");
 
       if (response.statusCode == 200) {
         emit(ForgotPasswordSendOtpSuccess(email: email));
@@ -191,12 +176,6 @@ class AuthCubit extends Cubit<AuthState> {
         emit(ForgotPasswordSendOtpError(error: 'البريد الإلكتروني غير موجود'));
       }
     } catch (e) {
-      print(" FORGOT ERROR: $e");
-      if (e is DioException) {
-        print(" STATUS: ${e.response?.statusCode}");
-        print(" DATA: ${e.response?.data}");
-        print(" MESSAGE: ${e.message}");
-      }
       emit(ForgotPasswordSendOtpError(error: _parseError(e)));
     }
   }
@@ -286,7 +265,6 @@ class AuthCubit extends Cubit<AuthState> {
       if (expirationStr != null) {
         final expiration = DateTime.tryParse(expirationStr.toString());
         if (expiration != null && DateTime.now().isAfter(expiration)) {
-          print("REFRESH TOKEN EXPIRED ");
           clearUserData();
           return false;
         }
@@ -301,14 +279,12 @@ class AuthCubit extends Cubit<AuthState> {
       if (response.statusCode == 200) {
         final loginResponse = LoginResponse.fromJson(response.data);
         saveUserData(loginResponse);
-        print("TOKEN REFRESHED ✅");
         return true;
       } else {
         clearUserData();
         return false;
       }
     } catch (e) {
-      print("REFRESH TOKEN ERROR: $e");
       clearUserData();
       return false;
     }
@@ -320,7 +296,6 @@ class AuthCubit extends Cubit<AuthState> {
       final fcmToken = await FirebaseMessaging.instance.getToken();
       if (fcmToken != null) {
         await notificationCubit.sendFcmToken(fcmToken);
-        print("FCM SENT SUCCESS");
       }
     } catch (e) {
       print("FCM SEND ERROR: $e");
@@ -329,6 +304,10 @@ class AuthCubit extends Cubit<AuthState> {
 
   String _parseError(dynamic e) {
     if (e is DioException) {
+      if (e.response?.statusCode == 409) {
+        return 'هذا البريد الإلكتروني مسجل بالفعل، يرجى تسجيل الدخول أو استخدام بريد آخر';
+      }
+
       final data = e.response?.data;
       if (data is Map) {
         return data['message']?.toString() ??
@@ -351,11 +330,6 @@ class AuthCubit extends Cubit<AuthState> {
     CacheHelper().saveData(key: 'email', value: loginResponse.email);
     CacheHelper().saveData(key: 'firstName', value: loginResponse.firstName);
     CacheHelper().saveData(key: 'lastName', value: loginResponse.lastName);
-
-    // // ── حقول جديدة لو موجودين في الـ response ──
-    // if (loginResponse.phoneNumber != null) {
-    //   CacheHelper().saveData(key: 'phoneNumber', value: loginResponse.phoneNumber);
-    }
   }
 
   void clearUserData() {
@@ -373,3 +347,4 @@ class AuthCubit extends Cubit<AuthState> {
       CacheHelper().removeData(key: key);
     }
   }
+}
