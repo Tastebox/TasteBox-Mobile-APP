@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:tasteify/Core/utils/appText.dart';
 import 'package:tasteify/Core/utils/colors.dart';
+import 'package:tasteify/Core/widgets/custom_dialog.dart';
 import 'package:tasteify/Feature/Cart/ViewModel/cubit/cart_cubit.dart';
 import 'package:tasteify/Feature/Cart/ViewModel/Model/cartModel.dart';
 import 'package:tasteify/Feature/Order/presentation/viewModel/cubit/order_cubit.dart';
@@ -30,6 +31,7 @@ class CartSummary extends StatelessWidget {
           _TotalRow(totalAmount: cart.totalAmount),
           SizedBox(height: 12.h),
           _ActionButtons(cart: cart),
+          SizedBox(height: 20.h),
         ],
       ),
     );
@@ -131,7 +133,17 @@ class _ClearCartButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
-      onTap: () => context.read<CartCubit>().clearCart(),
+      onTap: () {
+        showCustomDialog(
+          context: context,
+          title: 'مسح السلة',
+          content: 'هل أنت متأكد من رغبتك في حذف جميع المنتجات من السلة؟',
+          confirmText: 'مسح الكل',
+          onConfirm: () {
+            context.read<CartCubit>().clearCart();
+          },
+        );
+      },
       child: Container(
         padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
         decoration: BoxDecoration(
