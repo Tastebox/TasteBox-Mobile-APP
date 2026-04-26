@@ -23,7 +23,6 @@ class SearchField extends StatelessWidget {
           ),
           decoration: InputDecoration(
             suffixIcon: Icon(Icons.search_rounded, size: 30.sp),
-            prefixIcon: Icon(Icons.mic_none_rounded, size: 26.sp),
             hintText: 'ابحث',
             filled: true,
             fillColor: AppColors.lightGreyText.withOpacity(0.2),
