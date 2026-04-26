@@ -7,12 +7,18 @@ final class CartInitial extends CartState {}
 
 final class CartLoading extends CartState {}
 
-final class CartLoaded extends CartState {
+abstract class CartDataState extends CartState {
   final CartModel cart;
-  CartLoaded({required this.cart});
+  CartDataState({required this.cart});
 }
 
-final class AddToCartSuccess extends CartState {} 
+final class CartLoaded extends CartDataState {
+  CartLoaded({required super.cart});
+}
+
+final class AddToCartSuccess extends CartDataState {
+  AddToCartSuccess({required super.cart});
+}
 
 final class AddToCartFailure extends CartState {
   final String errorMessage;

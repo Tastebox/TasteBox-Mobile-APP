@@ -44,7 +44,19 @@ class _ProductsScreenState extends State<ProductsScreen> {
             current is AddToCartSuccess || current is AddToCartFailure,
         listener: (context, state) {
           if (state is AddToCartSuccess) {
-            _showToast(context, 'تمت الإضافة للسلة بنجاح', AppColors.success);
+            ScaffoldMessenger.of(context).hideCurrentSnackBar();
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text('تمت الإضافة للسلة بنجاح',
+                    style: AppTextStyles.bodyStyle
+                        .copyWith(color: AppColors.white, fontSize: 13.sp)),
+                backgroundColor: AppColors.success,
+                duration: const Duration(seconds: 1),
+                behavior: SnackBarBehavior.floating,
+                shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12.r)),
+              ),
+            );
           } else if (state is AddToCartFailure) {
             _showToast(context, state.errorMessage, AppColors.error);
           }
@@ -112,7 +124,7 @@ class _ProductsScreenState extends State<ProductsScreen> {
                                   }
 
                                   bool isInCart = false;
-                                  if (cartState is CartLoaded) {
+                                  if (cartState is CartDataState) {
                                     isInCart = cartState.cart.items.any(
                                         (item) => item.productId == product.id);
                                   }

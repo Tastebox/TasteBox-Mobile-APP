@@ -37,13 +37,17 @@ class ProductCard extends StatefulWidget {
 }
 
 class _ProductCardState extends State<ProductCard>
-    with SingleTickerProviderStateMixin {
+    with TickerProviderStateMixin {
   late AnimationController _favController;
   late Animation<double> _favScale;
+
+  late AnimationController _cartController;
+  late Animation<double> _cartScale;
 
   @override
   void initState() {
     super.initState();
+    // Animation for Favorite
     _favController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 300),
@@ -60,17 +64,41 @@ class _ProductCardState extends State<ProductCard>
         weight: 50,
       ),
     ]).animate(_favController);
+
+    // Animation for Cart
+    _cartController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 300),
+    );
+    _cartScale = TweenSequence([
+      TweenSequenceItem(
+        tween: Tween<double>(begin: 1.0, end: 1.2)
+            .chain(CurveTween(curve: Curves.easeOut)),
+        weight: 50,
+      ),
+      TweenSequenceItem(
+        tween: Tween<double>(begin: 1.2, end: 1.0)
+            .chain(CurveTween(curve: Curves.easeIn)),
+        weight: 50,
+      ),
+    ]).animate(_cartController);
   }
 
   @override
   void dispose() {
     _favController.dispose();
+    _cartController.dispose();
     super.dispose();
   }
 
   void _handleFav() {
     _favController.forward(from: 0);
     widget.onFavoritePressed?.call();
+  }
+
+  void _handleCart() {
+    _cartController.forward(from: 0);
+    widget.onAddPressed?.call();
   }
 
   @override
@@ -263,28 +291,31 @@ class _ProductCardState extends State<ProductCard>
                       ),
                     ),
                     GestureDetector(
-                      onTap: widget.isOutOfStock ? null : widget.onAddPressed,
-                      child: Container(
-                        width: 32.w,
-                        height: 32.h,
-                        decoration: BoxDecoration(
-                          color: widget.isOutOfStock
-                              ? AppColors.lightGrey
-                              : widget.isInCart
-                                  ? AppColors.success
-                                  : AppColors.primaryRed,
-                          shape: BoxShape.circle,
-                        ),
-                        child: Icon(
-                          widget.isOutOfStock
-                              ? CupertinoIcons.xmark
-                              : widget.isInCart
-                                  ? CupertinoIcons.check_mark
-                                  : CupertinoIcons.add,
-                          size: 18.sp,
-                          color: widget.isOutOfStock
-                              ? AppColors.lightGreyText
-                              : AppColors.white,
+                      onTap: widget.isOutOfStock ? null : _handleCart,
+                      child: ScaleTransition(
+                        scale: _cartScale,
+                        child: Container(
+                          width: 32.w,
+                          height: 32.h,
+                          decoration: BoxDecoration(
+                            color: widget.isOutOfStock
+                                ? AppColors.lightGrey
+                                : widget.isInCart
+                                    ? AppColors.success
+                                    : AppColors.primaryRed,
+                            shape: BoxShape.circle,
+                          ),
+                          child: Icon(
+                            widget.isOutOfStock
+                                ? CupertinoIcons.xmark
+                                : widget.isInCart
+                                    ? CupertinoIcons.check_mark
+                                    : CupertinoIcons.add,
+                            size: 18.sp,
+                            color: widget.isOutOfStock
+                                ? AppColors.lightGreyText
+                                : AppColors.white,
+                          ),
                         ),
                       ),
                     ),

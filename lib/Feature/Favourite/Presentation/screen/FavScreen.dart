@@ -26,19 +26,29 @@ class FavScreen extends StatelessWidget {
           if (state is AddToCartSuccess) {
             ScaffoldMessenger.of(context).hideCurrentSnackBar();
             ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(
-                content: Text('تمت الإضافة للسلة بنجاح'),
+              SnackBar(
+                content: Text('تمت الإضافة للسلة بنجاح',
+                    style: AppTextStyles.bodyStyle
+                        .copyWith(color: AppColors.white, fontSize: 13.sp)),
                 backgroundColor: AppColors.success,
-                duration: Duration(seconds: 1),
+                duration: const Duration(seconds: 1),
+                behavior: SnackBarBehavior.floating,
+                shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12.r)),
               ),
             );
           } else if (state is AddToCartFailure) {
             ScaffoldMessenger.of(context).hideCurrentSnackBar();
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
-                content: Text(state.errorMessage),
+                content: Text(state.errorMessage,
+                    style: AppTextStyles.bodyStyle
+                        .copyWith(color: AppColors.white, fontSize: 13.sp)),
                 backgroundColor: AppColors.error,
                 duration: const Duration(seconds: 2),
+                behavior: SnackBarBehavior.floating,
+                shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12.r)),
               ),
             );
           }
@@ -108,7 +118,7 @@ class FavScreen extends StatelessWidget {
                     return BlocBuilder<CartCubit, CartState>(
                       builder: (context, cartState) {
                         bool isInCart = false;
-                        if (cartState is CartLoaded) {
+                        if (cartState is CartDataState) {
                           isInCart = cartState.cart.items
                               .any((item) => item.productId == product.id);
                         }
