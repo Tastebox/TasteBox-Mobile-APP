@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:tasteify/Core/utils/appText.dart';
 import 'package:tasteify/Core/utils/colors.dart';
 import 'package:tasteify/Feature/Auth/ViewModel/auth_cubit.dart';
 import 'package:tasteify/Feature/Auth/presentation/Screens/VerifyEmail.dart';
@@ -45,6 +46,24 @@ class _RegisterScreenState extends State<RegisterScreen> {
     return null;
   }
 
+  void _showAuthSnackBar(BuildContext context, String message, Color color) {
+    ScaffoldMessenger.of(context).hideCurrentSnackBar();
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        backgroundColor: color,
+        behavior: SnackBarBehavior.floating,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.r)),
+        content: Text(
+          message,
+          style: AppTextStyles.bodyStyle.copyWith(
+            color: AppColors.white,
+            fontSize: 13.sp,
+          ),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -60,7 +79,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
             child: Container(
               padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 20.h),
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: AppColors.white,
                 borderRadius: BorderRadius.only(
                   topLeft: Radius.circular(40.r),
                   topRight: Radius.circular(40.r),
@@ -128,6 +147,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       BlocConsumer<AuthCubit, AuthState>(
                         listener: (context, state) {
                           if (state is RegisterSuccess) {
+                            _showAuthSnackBar(context, 'تم إنشاء الحساب بنجاح، يرجى تفعيل البريد الإلكتروني', AppColors.success);
                             Navigator.push(
                               context,
                               MaterialPageRoute(
@@ -136,9 +156,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                               ),
                             );
                           } else if (state is RegisterError) {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(content: Text(state.error)),
-                            );
+                            _showAuthSnackBar(context, state.error, AppColors.error);
                           }
                         },
                         builder: (context, state) {
@@ -165,16 +183,14 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          const Text('لديك حساب بالفعل؟ ',
-                              style: TextStyle(fontFamily: 'Cairo')),
+                          Text('لديك حساب بالفعل؟ ',
+                              style: AppTextStyles.bodyStyle.copyWith(fontWeight: FontWeight.normal)),
                           GestureDetector(
                             onTap: () => Navigator.pop(context),
-                            child: const Text(
+                            child: Text(
                               'تسجيل الدخول',
-                              style: TextStyle(
+                              style: AppTextStyles.bodyStyle.copyWith(
                                 color: AppColors.primaryRed,
-                                fontWeight: FontWeight.bold,
-                                fontFamily: 'Cairo',
                               ),
                             ),
                           ),
