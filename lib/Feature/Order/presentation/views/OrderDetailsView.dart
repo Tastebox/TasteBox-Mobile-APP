@@ -51,10 +51,17 @@ class _OrderDetailsViewState extends State<OrderDetailsView> {
       body: BlocConsumer<OrderCubit, OrderState>(
         listener: (context, state) {
           if (state is CreateOrderSuccess) {
+            ScaffoldMessenger.of(context).hideCurrentSnackBar();
             ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(
-                content: Text('تم إرسال طلبك بنجاح '),
+              SnackBar(
+                content: Text('تم إرسال طلبك بنجاح ',
+                    style: AppTextStyles.bodyStyle
+                        .copyWith(color: AppColors.white, fontSize: 13.sp)),
                 backgroundColor: AppColors.success,
+                duration: const Duration(seconds: 2),
+                behavior: SnackBarBehavior.floating,
+                shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12.r)),
               ),
             );
             Navigator.pushAndRemoveUntil(
@@ -66,10 +73,17 @@ class _OrderDetailsViewState extends State<OrderDetailsView> {
             );
           }
           if (state is CreateOrderError) {
+            ScaffoldMessenger.of(context).hideCurrentSnackBar();
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
-                content: Text(state.error),
+                content: Text(state.error,
+                    style: AppTextStyles.bodyStyle
+                        .copyWith(color: AppColors.white, fontSize: 13.sp)),
                 backgroundColor: AppColors.error,
+                duration: const Duration(seconds: 3),
+                behavior: SnackBarBehavior.floating,
+                shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12.r)),
               ),
             );
           }
@@ -123,7 +137,8 @@ class _OrderDetailsViewState extends State<OrderDetailsView> {
                             builder: (context) => const AddressesView()),
                       );
                     },
-                    icon: Icon(Icons.add_location_alt_outlined, size: 20.sp, color: AppColors.white),
+                    icon: Icon(Icons.add_location_alt_outlined,
+                        size: 20.sp, color: AppColors.white),
                     label: Text(
                       'إدارة العناوين',
                       style: AppTextStyles.bodyStyle.copyWith(
@@ -251,9 +266,7 @@ class _OrderDetailsViewState extends State<OrderDetailsView> {
             Container(
               padding: EdgeInsets.all(8.w),
               decoration: BoxDecoration(
-                color: isSelected
-                    ? AppColors.primaryRed
-                    : AppColors.lightGrey,
+                color: isSelected ? AppColors.primaryRed : AppColors.lightGrey,
                 shape: BoxShape.circle,
               ),
               child: Icon(
@@ -269,15 +282,14 @@ class _OrderDetailsViewState extends State<OrderDetailsView> {
                 children: [
                   Text(
                     '${address.city}, ${address.street}',
-                    style: AppTextStyles.bodyStyle.copyWith(
-                        fontWeight: FontWeight.bold,
-                        fontSize: 15.sp),
+                    style: AppTextStyles.bodyStyle
+                        .copyWith(fontWeight: FontWeight.bold, fontSize: 15.sp),
                   ),
                   SizedBox(height: 4.h),
                   Text(
                     'مبنى ${address.buildingNumber}، دور ${address.floor}، شقة ${address.apartment}',
-                    style: AppTextStyles.bodyStyle.copyWith(
-                        color: AppColors.greyText, fontSize: 13.sp),
+                    style: AppTextStyles.bodyStyle
+                        .copyWith(color: AppColors.greyText, fontSize: 13.sp),
                   ),
                 ],
               ),
@@ -365,12 +377,14 @@ class _OrderDetailsViewState extends State<OrderDetailsView> {
             ),
             child: Column(
               children: [
-                _buildPriceRow('إجمالي المنتجات', '${total.toStringAsFixed(2)} جم'),
+                _buildPriceRow(
+                    'إجمالي المنتجات', '${total.toStringAsFixed(2)} جم'),
                 SizedBox(height: 12.h),
-                _buildPriceRow('رسوم التوصيل', '${_deliveryFee.toStringAsFixed(2)} جم'),
+                _buildPriceRow(
+                    'رسوم التوصيل', '${_deliveryFee.toStringAsFixed(2)} جم'),
                 Padding(
                   padding: EdgeInsets.symmetric(vertical: 12.h),
-                  child: Divider(color: AppColors.lightGrey),
+                  child: const Divider(color: AppColors.lightGrey),
                 ),
                 _buildPriceRow(
                   'المبلغ الإجمالي',
@@ -447,10 +461,13 @@ class _OrderDetailsViewState extends State<OrderDetailsView> {
   void _showWarning(String message) {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text(message, style: AppTextStyles.bodyStyle.copyWith(color: AppColors.white, fontSize: 13.sp)),
+        content: Text(message,
+            style: AppTextStyles.bodyStyle
+                .copyWith(color: AppColors.white, fontSize: 13.sp)),
         backgroundColor: AppColors.warning,
         behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10.r)),
+        shape:
+            RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.r)),
       ),
     );
   }
@@ -459,7 +476,8 @@ class _OrderDetailsViewState extends State<OrderDetailsView> {
     return Center(
       child: Padding(
         padding: EdgeInsets.symmetric(vertical: 20.h),
-        child: Text(message, style: AppTextStyles.bodyStyle.copyWith(color: AppColors.greyText)),
+        child: Text(message,
+            style: AppTextStyles.bodyStyle.copyWith(color: AppColors.greyText)),
       ),
     );
   }
