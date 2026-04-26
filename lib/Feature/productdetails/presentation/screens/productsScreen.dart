@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:tasteify/Core/utils/appText.dart';
 import 'package:tasteify/Core/utils/colors.dart';
 import 'package:tasteify/Core/widgets/SearchField.dart';
 import 'package:tasteify/Core/widgets/custAppBaar.dart';
-import 'package:tasteify/Core/widgets/ProductCard.dart';
+import 'package:tasteify/Core/widgets/productCard.dart';
 import 'package:tasteify/Feature/Cart/ViewModel/cubit/cart_cubit.dart';
 import 'package:tasteify/Feature/Favourite/ViewModel/Cubit/fav_cubit.dart';
 import 'package:tasteify/Feature/productdetails/presentation/screens/ProductDetails.dart';
@@ -33,33 +34,19 @@ class _ProductsScreenState extends State<ProductsScreen> {
     context.read<CartCubit>().getCart();
   }
 
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: AppColors.white,
       appBar: CustomAppBar(title: widget.categoryName),
       body: BlocListener<CartCubit, CartState>(
-        listenWhen: (previous, current) => 
+        listenWhen: (previous, current) =>
             current is AddToCartSuccess || current is AddToCartFailure,
         listener: (context, state) {
           if (state is AddToCartSuccess) {
-            ScaffoldMessenger.of(context).hideCurrentSnackBar();
-            ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(
-                content: Text('تمت الإضافة للسلة بنجاح'),
-                backgroundColor: Colors.green,
-                duration: Duration(seconds: 1),
-              ),
-            );
+            _showToast(context, 'تمت الإضافة للسلة بنجاح', AppColors.success);
           } else if (state is AddToCartFailure) {
-            ScaffoldMessenger.of(context).hideCurrentSnackBar();
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(
-                content: Text(state.errorMessage),
-                backgroundColor: Colors.red,
-                duration: const Duration(seconds: 2),
-              ),
-            );
+            _showToast(context, state.errorMessage, AppColors.error);
           }
         },
         child: Padding(
@@ -72,7 +59,7 @@ class _ProductsScreenState extends State<ProductsScreen> {
                 child: BlocBuilder<ProductsCubit, ProductsState>(
                   builder: (context, state) {
                     if (state is ProductsLoading) {
-                      return Center(
+                      return const Center(
                         child: CircularProgressIndicator(
                           color: AppColors.primaryRed,
                         ),
@@ -88,14 +75,14 @@ class _ProductsScreenState extends State<ProductsScreen> {
                               Icon(
                                 Icons.shopping_basket_outlined,
                                 size: 80.sp,
-                                color: Colors.grey,
+                                color: AppColors.lightGreyText,
                               ),
                               SizedBox(height: 16.h),
                               Text(
                                 'لا توجد منتجات في هذه الفئة',
-                                style: TextStyle(
+                                style: AppTextStyles.bodyStyle.copyWith(
                                   fontSize: 16.sp,
-                                  color: Colors.grey,
+                                  color: AppColors.greyText,
                                 ),
                               ),
                             ],
@@ -120,12 +107,14 @@ class _ProductsScreenState extends State<ProductsScreen> {
                                 builder: (context, cartState) {
                                   bool isFavorite = false;
                                   if (favState is FavLoaded) {
-                                    isFavorite = favState.favProduct.any((p) => p.id == product.id);
+                                    isFavorite = favState.favProduct
+                                        .any((p) => p.id == product.id);
                                   }
 
                                   bool isInCart = false;
                                   if (cartState is CartLoaded) {
-                                    isInCart = cartState.cart.items.any((item) => item.productId == product.id);
+                                    isInCart = cartState.cart.items.any(
+                                        (item) => item.productId == product.id);
                                   }
 
                                   return GestureDetector(
@@ -135,32 +124,45 @@ class _ProductsScreenState extends State<ProductsScreen> {
                                           MaterialPageRoute(
                                               builder: (context) =>
                                                   ProductDetailsScreen(
-                                                    categoryId: widget.categoryId,
+                                                    categoryId:
+                                                        widget.categoryId,
                                                     productId: product.id,
                                                   )));
                                     },
                                     child: ProductCard(
                                       imagePath: product.imageUrl,
                                       productName: product.name,
-                                      price: '${product.finalPrice.toStringAsFixed(0)} جنيه',
+                                      price:
+                                          '${product.finalPrice.toStringAsFixed(0)} جنيه',
                                       discount: product.discountPercentage,
-                                      isWeighedProduct: product.isWeighedProduct,
+                                      isWeighedProduct:
+                                          product.isWeighedProduct,
                                       unitSymbol: product.unitSymbol,
                                       isFavorite: isFavorite,
                                       isInCart: isInCart,
-                                      isOutOfStock: product.quantityInStock <= 0,
+                                      isOutOfStock:
+                                          product.quantityInStock <= 0,
                                       onAddPressed: () {
                                         if (isInCart) {
-                                          context.read<CartCubit>().removeFromCartByProductId(product.id);
+                                          context
+                                              .read<CartCubit>()
+                                              .removeFromCartByProductId(
+                                                  product.id);
                                         } else {
-                                          context.read<CartCubit>().addToCart(product.id, 1);
+                                          context
+                                              .read<CartCubit>()
+                                              .addToCart(product.id, 1);
                                         }
                                       },
                                       onFavoritePressed: () {
                                         if (isFavorite) {
-                                          context.read<FavCubit>().removeFromFav(product.id);
+                                          context
+                                              .read<FavCubit>()
+                                              .removeFromFav(product.id);
                                         } else {
-                                          context.read<FavCubit>().addToFav(product.id);
+                                          context
+                                              .read<FavCubit>()
+                                              .addToFav(product.id);
                                         }
                                       },
                                     ),
@@ -179,30 +181,32 @@ class _ProductsScreenState extends State<ProductsScreen> {
                             Icon(
                               Icons.error_outline,
                               size: 60.sp,
-                              color: Colors.red,
+                              color: AppColors.error,
                             ),
                             SizedBox(height: 16.h),
                             Text(
                               'حدث خطأ في تحميل المنتجات',
-                              style: TextStyle(fontSize: 14.sp),
+                              style: AppTextStyles.bodyStyle.copyWith(fontSize: 14.sp),
                             ),
                             SizedBox(height: 8.h),
                             Text(
                               state.error,
-                              style: TextStyle(
+                              style: AppTextStyles.bodyStyle.copyWith(
                                 fontSize: 12.sp,
-                                color: Colors.grey,
+                                color: AppColors.greyText,
                               ),
                               textAlign: TextAlign.center,
                             ),
                             SizedBox(height: 16.h),
                             ElevatedButton(
                               onPressed: () {
-                                context.read<ProductsCubit>().fetchCategoryProducts(widget.categoryId);
+                                context
+                                    .read<ProductsCubit>()
+                                    .fetchCategoryProducts(widget.categoryId);
                               },
                               style: ElevatedButton.styleFrom(
                                 backgroundColor: AppColors.primaryRed,
-                                foregroundColor: Colors.white,
+                                foregroundColor: AppColors.white,
                               ),
                               child: const Text('إعادة المحاولة'),
                             ),
@@ -217,6 +221,23 @@ class _ProductsScreenState extends State<ProductsScreen> {
             ],
           ),
         ),
+      ),
+    );
+  }
+
+  void _showToast(BuildContext context, String msg, Color color) {
+    ScaffoldMessenger.of(context).hideCurrentSnackBar();
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(msg,
+            style: AppTextStyles.bodyStyle
+                .copyWith(color: AppColors.white, fontSize: 13.sp)),
+        backgroundColor: color,
+        duration: const Duration(seconds: 1),
+        behavior: SnackBarBehavior.floating,
+        shape:
+            RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.r)),
+        margin: EdgeInsets.all(12.w),
       ),
     );
   }

@@ -1,7 +1,7 @@
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:tasteify/Core/utils/colors.dart';
 import 'package:tasteify/Core/widgets/custAppBaar.dart';
 import 'package:tasteify/Feature/Cart/Presentation/widgets/CartItemCard.dart';
 import 'package:tasteify/Feature/Cart/Presentation/widgets/CartStateWidgets.dart';
@@ -25,7 +25,8 @@ class _CartScreenState extends State<CartScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: CustomAppBar(title: "السلة", showBackButton: false),
+      backgroundColor: AppColors.white,
+      appBar: const CustomAppBar(title: "السلة", showBackButton: false),
       body: BlocBuilder<CartCubit, CartState>(
         builder: (context, state) {
           if (state is CartLoading) {

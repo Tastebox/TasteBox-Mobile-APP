@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:tasteify/Core/utils/colors.dart';
 import 'package:tasteify/Core/widgets/custAppBaar.dart';
 import 'package:tasteify/Feature/Profile/Presentation/Widgets/ProfileGlassCard.dart';
 import 'package:tasteify/Feature/Profile/modelView/Cubit/profile_cubit.dart';
@@ -72,6 +73,7 @@ class _ProfileViewState extends State<ProfileView> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: AppColors.white,
       appBar: const CustomAppBar(
         title: 'الملف الشخصي',
         showBackButton: true,
@@ -105,7 +107,7 @@ class _ProfileViewState extends State<ProfileView> {
     return BlocBuilder<ProfileCubit, ProfileState>(
       builder: (context, state) {
         if (state is ProfileLoading) {
-          return const Center(child: CircularProgressIndicator());
+          return const Center(child: CircularProgressIndicator(color: AppColors.primaryRed));
         }
 
         if (state is ProfileLoaded) {

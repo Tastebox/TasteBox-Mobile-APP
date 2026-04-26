@@ -24,6 +24,7 @@ class _SettingViewState extends State<SettingView> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: AppColors.white,
       appBar: const CustomAppBar(
         title: 'الاعدادات',
         showBackButton: false,
@@ -125,11 +126,12 @@ class _SettingViewState extends State<SettingView> {
 
   Widget _buildSection({required String title, required List<Widget> items}) {
     return Material(
-      color: Colors.white,
+      color: AppColors.white,
       borderRadius: BorderRadius.circular(20.r),
       elevation: 4,
       child: Container(
         decoration: BoxDecoration(
+          color: AppColors.white,
           borderRadius: BorderRadius.circular(20.r),
           border: Border.all(color: Colors.black.withOpacity(0.1)),
         ),

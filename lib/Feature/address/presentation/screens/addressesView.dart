@@ -58,6 +58,7 @@ class _AddressesViewState extends State<AddressesView> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: AppColors.white,
       appBar: const CustomAppBar(
         title: 'العناوين',
         showBackButton: true,
@@ -65,7 +66,7 @@ class _AddressesViewState extends State<AddressesView> {
       body: BlocBuilder<AddressCubit, AddressState>(
         builder: (context, state) {
           if (state is AddressLoading) {
-            return Center(
+            return const Center(
               child: CircularProgressIndicator(color: AppColors.primaryRed),
             );
           }

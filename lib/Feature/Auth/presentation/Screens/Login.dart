@@ -1,4 +1,3 @@
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:tasteify/Core/utils/colors.dart';
@@ -15,7 +14,7 @@ class LoginScreen extends StatelessWidget {
     return BlocProvider(
       create: (_) => AuthCubit(NotificationCubit()),
       child: Scaffold(
-        backgroundColor: AppColors.primaryRed,
+        backgroundColor: AppColors.white,
         body: Column(
           children: [
             const Header(

@@ -2,6 +2,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:tasteify/Core/utils/appText.dart';
 import 'package:tasteify/Core/utils/colors.dart';
 import 'package:tasteify/Feature/Cart/ViewModel/cubit/cart_cubit.dart';
 import 'package:tasteify/Feature/Cart/ViewModel/Model/cartModel.dart';
@@ -36,7 +37,7 @@ class CartSummary extends StatelessWidget {
 
   BoxDecoration _buildDecoration() {
     return BoxDecoration(
-      color: Colors.white,
+      color: AppColors.white,
       borderRadius: BorderRadius.vertical(top: Radius.circular(20.r)),
       boxShadow: [
         BoxShadow(
@@ -62,11 +63,17 @@ class _SummaryRow extends StatelessWidget {
       children: [
         Text(
           label,
-          style: TextStyle(fontSize: 14.sp, color: CupertinoColors.systemGrey),
+          style: AppTextStyles.bodyStyle.copyWith(
+            color: AppColors.greyText,
+            fontSize: 14.sp,
+          ),
         ),
         Text(
           value,
-          style: TextStyle(fontSize: 14.sp, fontWeight: FontWeight.bold),
+          style: AppTextStyles.bodyStyle.copyWith(
+            fontSize: 14.sp,
+            fontWeight: FontWeight.bold,
+          ),
         ),
       ],
     );
@@ -85,11 +92,14 @@ class _TotalRow extends StatelessWidget {
       children: [
         Text(
           'الإجمالي:',
-          style: TextStyle(fontSize: 16.sp, fontWeight: FontWeight.bold),
+          style: AppTextStyles.bodyStyle.copyWith(
+            fontSize: 16.sp,
+            fontWeight: FontWeight.bold,
+          ),
         ),
         Text(
           '${totalAmount.toStringAsFixed(2)} ج.م',
-          style: TextStyle(
+          style: AppTextStyles.bodyStyle.copyWith(
             fontSize: 16.sp,
             fontWeight: FontWeight.bold,
             color: AppColors.darkerRed,
@@ -125,12 +135,12 @@ class _ClearCartButton extends StatelessWidget {
       child: Container(
         padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
         decoration: BoxDecoration(
-          border: Border.all(color: CupertinoColors.systemRed),
+          border: Border.all(color: AppColors.primaryRed),
           borderRadius: BorderRadius.circular(12.r),
         ),
         child: Icon(
           CupertinoIcons.trash,
-          color: CupertinoColors.systemRed,
+          color: AppColors.primaryRed,
           size: 20.sp,
         ),
       ),
@@ -177,8 +187,8 @@ class _CheckoutButton extends StatelessWidget {
           child: Center(
             child: Text(
               'تأكيد الطلب',
-              style: TextStyle(
-                color: Colors.white,
+              style: AppTextStyles.bodyStyle.copyWith(
+                color: AppColors.white,
                 fontSize: 16.sp,
                 fontWeight: FontWeight.bold,
               ),

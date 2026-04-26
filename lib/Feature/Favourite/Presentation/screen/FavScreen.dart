@@ -2,7 +2,9 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:tasteify/Core/widgets/ProductCard.dart';
+import 'package:tasteify/Core/utils/appText.dart';
+import 'package:tasteify/Core/utils/colors.dart';
+import 'package:tasteify/Core/widgets/productCard.dart';
 import 'package:tasteify/Core/widgets/custAppBaar.dart';
 import 'package:tasteify/Feature/Cart/ViewModel/cubit/cart_cubit.dart';
 import 'package:tasteify/Feature/Favourite/ViewModel/Cubit/fav_cubit.dart';
@@ -15,9 +17,10 @@ class FavScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: CustomAppBar(title: "المفضلة", showBackButton: false),
+      backgroundColor: AppColors.white,
+      appBar: const CustomAppBar(title: "المفضلة", showBackButton: false),
       body: BlocListener<CartCubit, CartState>(
-        listenWhen: (previous, current) => 
+        listenWhen: (previous, current) =>
             current is AddToCartSuccess || current is AddToCartFailure,
         listener: (context, state) {
           if (state is AddToCartSuccess) {
@@ -25,7 +28,7 @@ class FavScreen extends StatelessWidget {
             ScaffoldMessenger.of(context).showSnackBar(
               const SnackBar(
                 content: Text('تمت الإضافة للسلة بنجاح'),
-                backgroundColor: Colors.green,
+                backgroundColor: AppColors.success,
                 duration: Duration(seconds: 1),
               ),
             );
@@ -34,7 +37,7 @@ class FavScreen extends StatelessWidget {
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
                 content: Text(state.errorMessage),
-                backgroundColor: Colors.red,
+                backgroundColor: AppColors.error,
                 duration: const Duration(seconds: 2),
               ),
             );
@@ -43,7 +46,8 @@ class FavScreen extends StatelessWidget {
         child: BlocBuilder<FavCubit, FavState>(
           builder: (context, state) {
             if (state is FavLoading) {
-              return const Center(child: CupertinoActivityIndicator());
+              return const Center(
+                  child: CircularProgressIndicator(color: AppColors.primaryRed));
             }
 
             if (state is FavFailure) {
@@ -52,15 +56,17 @@ class FavScreen extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     Icon(CupertinoIcons.exclamationmark_circle,
-                        size: 48.sp, color: CupertinoColors.systemGrey),
+                        size: 48.sp, color: AppColors.error),
                     SizedBox(height: 12.h),
                     Text(state.errorMessage,
                         textAlign: TextAlign.center,
-                        style: TextStyle(fontSize: 14.sp)),
+                        style: AppTextStyles.bodyStyle),
                     SizedBox(height: 12.h),
-                    CupertinoButton(
+                    TextButton(
                       onPressed: () => context.read<FavCubit>().getFav(),
-                      child: const Text("حاول تاني"),
+                      child: Text("حاول تاني",
+                          style: AppTextStyles.bodyStyle
+                              .copyWith(color: AppColors.primaryRed)),
                     ),
                   ],
                 ),
@@ -74,13 +80,12 @@ class FavScreen extends StatelessWidget {
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       Icon(CupertinoIcons.heart_slash,
-                          size: 64.sp, color: CupertinoColors.systemGrey3),
+                          size: 64.sp, color: AppColors.lightGreyText),
                       SizedBox(height: 16.h),
                       Text(
-                        "مفيش منتجات في المفضلة",
-                        style: TextStyle(
-                            fontSize: 16.sp,
-                            color: CupertinoColors.systemGrey),
+                        "لا توجد منتجات في المفضلة",
+                        style: AppTextStyles.bodyStyle
+                            .copyWith(color: AppColors.greyText),
                       ),
                     ],
                   ),
@@ -104,34 +109,43 @@ class FavScreen extends StatelessWidget {
                       builder: (context, cartState) {
                         bool isInCart = false;
                         if (cartState is CartLoaded) {
-                          isInCart = cartState.cart.items.any((item) => item.productId == product.id);
+                          isInCart = cartState.cart.items
+                              .any((item) => item.productId == product.id);
                         }
                         return GestureDetector(
                           onTap: () {
-                            Navigator.push(context, MaterialPageRoute(
-                              builder: (context) => ProductDetailsScreen(
-                                productId: product.id,
-                                categoryId: product.categoryId ?? 0,
-                              ),
-                            ));
+                            Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (context) => ProductDetailsScreen(
+                                    productId: product.id,
+                                    categoryId: product.categoryId ?? 0,
+                                  ),
+                                ));
                           },
                           child: ProductCard(
                             imagePath: product.imageUrl,
                             productName: product.name,
-                            price: '${product.finalPrice.toStringAsFixed(0)} جنيه',
+                            price:
+                                '${product.finalPrice.toStringAsFixed(0)} جنيه',
                             discount: product.discountPercentage,
                             isWeighedProduct: product.isWeighedProduct,
                             unitSymbol: product.unitSymbol,
                             isFavorite: true,
                             isInCart: isInCart,
                             isOutOfStock: product.quantityInStock <= 0,
-                            onFavoritePressed: () =>
-                                context.read<FavCubit>().removeFromFav(product.id),
+                            onFavoritePressed: () => context
+                                .read<FavCubit>()
+                                .removeFromFav(product.id),
                             onAddPressed: () {
                               if (isInCart) {
-                                context.read<CartCubit>().removeFromCartByProductId(product.id);
+                                context
+                                    .read<CartCubit>()
+                                    .removeFromCartByProductId(product.id);
                               } else {
-                                context.read<CartCubit>().addToCart(product.id, 1);
+                                context
+                                    .read<CartCubit>()
+                                    .addToCart(product.id, 1);
                               }
                             },
                           ),

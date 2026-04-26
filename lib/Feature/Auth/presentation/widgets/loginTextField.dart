@@ -51,23 +51,17 @@ class _LoginTextFieldState extends State<LoginTextField> {
           keyboardType: widget.keyboardType,
           validator: widget.validator,
           autovalidateMode: AutovalidateMode.onUserInteraction,
+          style: AppTextStyles.bodyStyle.copyWith(fontWeight: FontWeight.normal),
           decoration: InputDecoration(
             hintText: widget.hint,
-            hintStyle: TextStyle(
-              color: AppColors.lightGreyText,
-              fontSize: 13.sp,
-              fontFamily: 'Cairo',
-            ),
+            hintStyle: AppTextStyles.hintStyle,
             filled: true,
             fillColor: AppColors.offWhite,
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(10.r),
               borderSide: BorderSide.none,
             ),
-            errorStyle: TextStyle(
-              fontFamily: 'Cairo',
-              fontSize: 12.sp,
-            ),
+            errorStyle: AppTextStyles.errorStyle,
             contentPadding: EdgeInsets.symmetric(
               horizontal: 18.w,
               vertical: 14.h,

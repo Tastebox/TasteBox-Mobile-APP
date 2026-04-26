@@ -28,10 +28,10 @@ class _OrderViewState extends State<OrderView> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: AppColors.white,
       appBar: const CustomAppBar(
         title: 'طلباتي',
-        showBackButton: false,
+        showBackButton: true,
       ),
       body: BlocListener<OrderCubit, OrderState>(
         listener: (context, state) {
@@ -44,7 +44,6 @@ class _OrderViewState extends State<OrderView> {
               ),
             );
           }
-
         },
         child: BlocBuilder<OrderCubit, OrderState>(
           buildWhen: (previous, current) {
@@ -176,8 +175,16 @@ class _OrderCard extends StatelessWidget {
       child: Container(
         padding: EdgeInsets.all(16.w),
         decoration: BoxDecoration(
+          color: AppColors.white,
           border: Border.all(color: AppColors.greyBorder),
           borderRadius: BorderRadius.circular(12.r),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withOpacity(0.02),
+              blurRadius: 10,
+              offset: const Offset(0, 4),
+            ),
+          ],
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -211,7 +218,7 @@ class _OrderCard extends StatelessWidget {
             Text(
               DateFormat('yyyy/MM/dd – hh:mm a').format(order.createdAt),
               style: AppTextStyles.bodyStyle
-                  .copyWith(color: AppColors.greyText, fontSize: 12.sp),
+                  .copyWith(color: AppColors.greyText, fontSize: 12.sp, fontWeight: FontWeight.normal),
             ),
             SizedBox(height: 8.h),
             Row(
@@ -219,7 +226,7 @@ class _OrderCard extends StatelessWidget {
               children: [
                 Text(
                   '${order.itemsCount} منتج',
-                  style: AppTextStyles.bodyStyle.copyWith(fontSize: 13.sp),
+                  style: AppTextStyles.bodyStyle.copyWith(fontSize: 13.sp, fontWeight: FontWeight.normal),
                 ),
                 Text(
                   '${order.totalPrice.toStringAsFixed(2)} جم',
@@ -233,7 +240,6 @@ class _OrderCard extends StatelessWidget {
             if (order.status.toLowerCase() == 'pending') ...[
               SizedBox(height: 12.h),
               BlocBuilder<OrderCubit, OrderState>(
-                buildWhen: (previous, current) => current is CancelOrderLoading || current is CancelOrderSuccess || current is CancelOrderError,
                 builder: (context, state) {
                   final isCancelling = state is CancelOrderLoading;
                   return SizedBox(
@@ -247,14 +253,11 @@ class _OrderCard extends StatelessWidget {
                                 title: 'إلغاء الطلب',
                                 content:
                                     'هل أنت متأكد من رغبتك في إلغاء هذا الطلب؟',
-                                confirmText: 'إلغاء الطلب',
+                                confirmText: 'نعم، إلغاء',
                                 onConfirm: () {
                                   context
                                       .read<OrderCubit>()
                                       .cancelOrder(order.id);
-                                  context
-                                      .read<OrderCubit>()
-                                      .getOrders();
                                 },
                               );
                             },
@@ -263,6 +266,7 @@ class _OrderCard extends StatelessWidget {
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(8.r),
                         ),
+                        padding: EdgeInsets.symmetric(vertical: 10.h),
                       ),
                       child: isCancelling
                           ? const SizedBox(

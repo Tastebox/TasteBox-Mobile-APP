@@ -43,7 +43,7 @@ class _OrderDetailsViewState extends State<OrderDetailsView> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.grey[50],
+      backgroundColor: AppColors.white,
       appBar: const CustomAppBar(
         title: 'إتمام الطلب',
         showBackButton: true,
@@ -52,8 +52,8 @@ class _OrderDetailsViewState extends State<OrderDetailsView> {
         listener: (context, state) {
           if (state is CreateOrderSuccess) {
             ScaffoldMessenger.of(context).showSnackBar(
-               SnackBar(
-                content: Text('اوردرك اتطلب بنجاح',style: AppTextStyles.bodyStyle),
+              const SnackBar(
+                content: Text('تم إرسال طلبك بنجاح '),
                 backgroundColor: AppColors.success,
               ),
             );
@@ -123,11 +123,11 @@ class _OrderDetailsViewState extends State<OrderDetailsView> {
                             builder: (context) => const AddressesView()),
                       );
                     },
-                    icon: Icon(Icons.add_location_alt_outlined, size: 20.sp, color: Colors.white),
+                    icon: Icon(Icons.add_location_alt_outlined, size: 20.sp, color: AppColors.white),
                     label: Text(
                       'إدارة العناوين',
                       style: AppTextStyles.bodyStyle.copyWith(
-                        color: Colors.white,
+                        color: AppColors.white,
                         fontWeight: FontWeight.bold,
                       ),
                     ),
@@ -181,9 +181,8 @@ class _OrderDetailsViewState extends State<OrderDetailsView> {
                   style: AppTextStyles.bodyStyle,
                   decoration: InputDecoration(
                     hintText: 'مثلاً: جرس الباب معطل، اترك الطلب عند الباب...',
-                    hintStyle: AppTextStyles.bodyStyle
-                        .copyWith(color: Colors.grey, fontSize: 13.sp),
-                    fillColor: Colors.white,
+                    hintStyle: AppTextStyles.hintStyle.copyWith(fontSize: 13.sp),
+                    fillColor: AppColors.white,
                     filled: true,
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12.r),
@@ -232,7 +231,7 @@ class _OrderDetailsViewState extends State<OrderDetailsView> {
         margin: EdgeInsets.only(bottom: 12.h),
         padding: EdgeInsets.all(16.w),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: AppColors.white,
           border: Border.all(
             color: isSelected ? AppColors.primaryRed : AppColors.greyBorder,
             width: isSelected ? 1.5 : 1,
@@ -254,12 +253,12 @@ class _OrderDetailsViewState extends State<OrderDetailsView> {
               decoration: BoxDecoration(
                 color: isSelected
                     ? AppColors.primaryRed
-                    : Colors.grey[100],
+                    : AppColors.lightGrey,
                 shape: BoxShape.circle,
               ),
               child: Icon(
                 Icons.location_on_outlined,
-                color: isSelected ? Colors.white : Colors.grey[600],
+                color: isSelected ? AppColors.white : AppColors.greyText,
                 size: 20.sp,
               ),
             ),
@@ -278,7 +277,7 @@ class _OrderDetailsViewState extends State<OrderDetailsView> {
                   Text(
                     'مبنى ${address.buildingNumber}، دور ${address.floor}، شقة ${address.apartment}',
                     style: AppTextStyles.bodyStyle.copyWith(
-                        color: Colors.grey[600], fontSize: 13.sp),
+                        color: AppColors.greyText, fontSize: 13.sp),
                   ),
                 ],
               ),
@@ -298,7 +297,7 @@ class _OrderDetailsViewState extends State<OrderDetailsView> {
       child: Container(
         padding: EdgeInsets.symmetric(horizontal: 12.w),
         decoration: BoxDecoration(
-          color: isChosen ? AppColors.primaryRed : Colors.white,
+          color: isChosen ? AppColors.primaryRed : AppColors.white,
           border: Border.all(
             color: isChosen ? AppColors.primaryRed : AppColors.greyBorder,
             width: 1,
@@ -318,7 +317,7 @@ class _OrderDetailsViewState extends State<OrderDetailsView> {
           children: [
             Icon(
               _getPaymentIcon(method.name),
-              color: isChosen ? Colors.white : AppColors.primaryRed,
+              color: isChosen ? AppColors.white : AppColors.primaryRed,
               size: 20.sp,
             ),
             SizedBox(width: 8.w),
@@ -328,7 +327,7 @@ class _OrderDetailsViewState extends State<OrderDetailsView> {
                 style: AppTextStyles.bodyStyle.copyWith(
                   fontSize: 14.sp,
                   fontWeight: isChosen ? FontWeight.bold : FontWeight.w500,
-                  color: isChosen ? Colors.white : AppColors.blackText,
+                  color: isChosen ? AppColors.white : AppColors.blackText,
                 ),
                 textAlign: TextAlign.center,
                 maxLines: 1,
@@ -360,7 +359,7 @@ class _OrderDetailsViewState extends State<OrderDetailsView> {
           return Container(
             padding: EdgeInsets.all(16.w),
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: AppColors.white,
               borderRadius: BorderRadius.circular(16.r),
               border: Border.all(color: AppColors.greyBorder),
             ),
@@ -371,7 +370,7 @@ class _OrderDetailsViewState extends State<OrderDetailsView> {
                 _buildPriceRow('رسوم التوصيل', '${_deliveryFee.toStringAsFixed(2)} جم'),
                 Padding(
                   padding: EdgeInsets.symmetric(vertical: 12.h),
-                  child: Divider(color: Colors.grey[200]),
+                  child: Divider(color: AppColors.lightGrey),
                 ),
                 _buildPriceRow(
                   'المبلغ الإجمالي',
@@ -432,11 +431,11 @@ class _OrderDetailsViewState extends State<OrderDetailsView> {
                 height: 24,
                 width: 24,
                 child: CircularProgressIndicator(
-                    color: Colors.white, strokeWidth: 2.5))
+                    color: AppColors.white, strokeWidth: 2.5))
             : Text(
                 'تأكيد الطلب الآن',
                 style: AppTextStyles.bodyStyle.copyWith(
-                  color: Colors.white,
+                  color: AppColors.white,
                   fontSize: 17.sp,
                   fontWeight: FontWeight.bold,
                 ),
@@ -448,7 +447,7 @@ class _OrderDetailsViewState extends State<OrderDetailsView> {
   void _showWarning(String message) {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text(message),
+        content: Text(message, style: AppTextStyles.bodyStyle.copyWith(color: AppColors.white, fontSize: 13.sp)),
         backgroundColor: AppColors.warning,
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10.r)),
@@ -460,7 +459,7 @@ class _OrderDetailsViewState extends State<OrderDetailsView> {
     return Center(
       child: Padding(
         padding: EdgeInsets.symmetric(vertical: 20.h),
-        child: Text(message, style: AppTextStyles.bodyStyle),
+        child: Text(message, style: AppTextStyles.bodyStyle.copyWith(color: AppColors.greyText)),
       ),
     );
   }
@@ -480,7 +479,7 @@ class _OrderDetailsViewState extends State<OrderDetailsView> {
           label,
           style: AppTextStyles.bodyStyle.copyWith(
             fontSize: isTotal ? 16.sp : 14.sp,
-            color: isTotal ? AppColors.blackText : Colors.grey[600],
+            color: isTotal ? AppColors.blackText : AppColors.greyText,
             fontWeight: isTotal ? FontWeight.bold : FontWeight.w500,
           ),
         ),

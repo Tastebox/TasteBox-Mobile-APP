@@ -2,6 +2,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:tasteify/Core/utils/appText.dart';
 import 'package:tasteify/Core/utils/colors.dart';
 import 'package:tasteify/Feature/Cart/ViewModel/cubit/cart_cubit.dart';
 import 'package:tasteify/Feature/Favourite/ViewModel/Cubit/fav_cubit.dart';
@@ -72,7 +73,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: AppColors.white,
       body: MultiBlocListener(
         listeners: [
           BlocListener<CartCubit, CartState>(
@@ -80,16 +81,16 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen>
             c is AddToCartSuccess || c is AddToCartFailure,
             listener: (context, state) {
               if (state is AddToCartSuccess) {
-                _showToast(context, 'تمت الإضافة للسلة ✓', Colors.green);
+                _showToast(context, 'تمت الإضافة للسلة ✓', AppColors.success);
               } else if (state is AddToCartFailure) {
-                _showToast(context, state.errorMessage, Colors.red);
+                _showToast(context, state.errorMessage, AppColors.error);
               }
             },
           ),
           BlocListener<FavCubit, FavState>(
             listener: (context, state) {
               if (state is FavFailure) {
-                _showToast(context, state.errorMessage, Colors.red);
+                _showToast(context, state.errorMessage, AppColors.error);
               }
             },
           ),
@@ -97,9 +98,8 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen>
         child: BlocBuilder<ProductDetailsCubit, ProductDetailsState>(
           builder: (context, state) {
             if (state is ProductDetailLoading) {
-              return Center(
-                child:
-                CircularProgressIndicator(color: AppColors.primaryRed),
+              return const Center(
+                child: CircularProgressIndicator(color: AppColors.primaryRed),
               );
             }
             if (state is ProductDetailFailure) {
@@ -120,7 +120,6 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen>
 
               return Stack(
                 children: [
-                  // ── scrollable content ──
                   CustomScrollView(
                     slivers: [
                       _buildHeroAppBar(context, product),
@@ -130,7 +129,6 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen>
                       ),
                     ],
                   ),
-                  // ── fixed CTA ──
                   Positioned(
                     bottom: 0,
                     left: 0,
@@ -164,7 +162,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen>
             shape: BoxShape.circle,
           ),
           child:
-          const Icon(Icons.arrow_back, color: Colors.white, size: 20),
+          const Icon(Icons.arrow_back, color: AppColors.white, size: 20),
         ),
       ),
       actions: [
@@ -190,7 +188,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen>
                   child: Icon(
                     isFav ? Icons.favorite : Icons.favorite_border,
                     key: ValueKey(isFav),
-                    color: isFav ? Colors.red[300] : Colors.white,
+                    color: isFav ? AppColors.primaryRed : AppColors.white,
                     size: 20,
                   ),
                 ),
@@ -205,17 +203,15 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen>
         background: Stack(
           fit: StackFit.expand,
           children: [
-            // صورة المنتج
             Image.network(
               product.imageUrl,
               fit: BoxFit.cover,
               errorBuilder: (_, __, ___) => Container(
                 color: const Color(0xFFD0CCC8),
                 child: Icon(Icons.image_not_supported,
-                    size: 60.sp, color: Colors.grey[400]),
+                    size: 60.sp, color: AppColors.lightGreyText),
               ),
             ),
-            // gradient علشان يقرأ النص فوق الصورة
             DecoratedBox(
               decoration: BoxDecoration(
                 gradient: LinearGradient(
@@ -232,7 +228,6 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen>
               ),
             ),
 
-            // discount badge
             if (product.discountPercentage != null)
               Positioned(
                 top: 90.h,
@@ -248,14 +243,13 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen>
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Icon(CupertinoIcons.tag_fill,
-                          size: 11.sp, color: Colors.white),
+                          size: 11.sp, color: AppColors.white),
                       SizedBox(width: 4.w),
                       Text(
                         product.discountPercentage!,
-                        style: TextStyle(
+                        style: AppTextStyles.bodyStyle.copyWith(
                           fontSize: 11.sp,
-                          fontWeight: FontWeight.bold,
-                          color: Colors.white,
+                          color: AppColors.white,
                         ),
                       ),
                     ],
@@ -263,7 +257,6 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen>
                 ),
               ),
 
-            // اسم المنتج + status
             Positioned(
               bottom: 28.h,
               left: 20.w,
@@ -274,10 +267,8 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen>
                 children: [
                   Text(
                     product.name,
-                    style: TextStyle(
-                      fontSize: 24.sp,
-                      fontWeight: FontWeight.bold,
-                      color: Colors.white,
+                    style: AppTextStyles.titleStyle.copyWith(
+                      color: AppColors.white,
                       height: 1.25,
                     ),
                   ),
@@ -289,8 +280,8 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen>
                         height: 7.h,
                         decoration: BoxDecoration(
                           color: product.quantityInStock > 0
-                              ? const Color(0xFF4CDA6E)
-                              : Colors.redAccent,
+                              ? AppColors.success
+                              : AppColors.error,
                           shape: BoxShape.circle,
                         ),
                       ),
@@ -299,7 +290,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen>
                         product.quantityInStock > 0
                             ? 'متوفر · ${product.quantityInStock} ${product.unitSymbol}'
                             : 'غير متوفر',
-                        style: TextStyle(
+                        style: AppTextStyles.bodyStyle.copyWith(
                           fontSize: 13.sp,
                           color: Colors.white70,
                         ),
@@ -315,20 +306,16 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen>
     );
   }
 
-  // ══════════════════════════════════════════
-  //  Bottom sheet — السعر + الكمية + الوصف
-  // ══════════════════════════════════════════
   Widget _buildBottomSheet(BuildContext context, dynamic product,
       double minQty, double effectiveMax) {
     return Container(
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.white,
         borderRadius: BorderRadius.vertical(top: Radius.circular(28.r)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // pill handle
           Center(
             child: Container(
               margin: EdgeInsets.only(top: 12.h, bottom: 8.h),
@@ -347,7 +334,6 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen>
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // ── السعر ──
                 BlocBuilder<CartCubit, CartState>(
                   builder: (context, cartState) {
                     final bool inCart = cartState is CartLoaded &&
@@ -359,22 +345,20 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen>
                     return Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        // سعر + إجمالي
                         Row(
                           mainAxisAlignment:
                           MainAxisAlignment.spaceBetween,
                           crossAxisAlignment: CrossAxisAlignment.end,
                           children: [
-                            // سعر الوحدة
                             Column(
                               crossAxisAlignment:
                               CrossAxisAlignment.start,
                               children: [
                                 Text(
                                   'سعر الوحدة',
-                                  style: TextStyle(
+                                  style: AppTextStyles.bodyStyle.copyWith(
                                     fontSize: 12.sp,
-                                    color: Colors.grey[500],
+                                    color: AppColors.greyText,
                                   ),
                                 ),
                                 SizedBox(height: 2.h),
@@ -384,9 +368,8 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen>
                                   children: [
                                     Text(
                                       _formatPrice(product.finalPrice),
-                                      style: TextStyle(
+                                      style: AppTextStyles.titleStyle.copyWith(
                                         fontSize: 28.sp,
-                                        fontWeight: FontWeight.bold,
                                         color: AppColors.primaryRed,
                                         height: 1,
                                       ),
@@ -396,9 +379,9 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen>
                                       EdgeInsets.only(bottom: 3.h, left: 4.w),
                                       child: Text(
                                         'جنيه / ${product.unitSymbol}',
-                                        style: TextStyle(
+                                        style: AppTextStyles.bodyStyle.copyWith(
                                           fontSize: 12.sp,
-                                          color: Colors.grey[500],
+                                          color: AppColors.greyText,
                                         ),
                                       ),
                                     ),
@@ -407,9 +390,9 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen>
                                 if (product.discountedPrice != null)
                                   Text(
                                     '${_formatPrice(product.unitPrice)} جنيه',
-                                    style: TextStyle(
+                                    style: AppTextStyles.bodyStyle.copyWith(
                                       fontSize: 12.sp,
-                                      color: Colors.grey[400],
+                                      color: AppColors.lightGreyText,
                                       decoration:
                                       TextDecoration.lineThrough,
                                     ),
@@ -417,7 +400,6 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen>
                               ],
                             ),
 
-                            // الإجمالي
                             if (showTotal)
                               ScaleTransition(
                                 scale: _priceScaleAnim,
@@ -427,18 +409,17 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen>
                                   children: [
                                     Text(
                                       'الإجمالي',
-                                      style: TextStyle(
+                                      style: AppTextStyles.bodyStyle.copyWith(
                                         fontSize: 12.sp,
-                                        color: Colors.grey[500],
+                                        color: AppColors.greyText,
                                       ),
                                     ),
                                     SizedBox(height: 2.h),
                                     Text(
                                       '${_formatPrice(total)} جنيه',
-                                      style: TextStyle(
+                                      style: AppTextStyles.subtitleStyle.copyWith(
                                         fontSize: 24.sp,
-                                        fontWeight: FontWeight.bold,
-                                        color: Colors.black87,
+                                        color: AppColors.blackText,
                                         height: 1,
                                       ),
                                     ),
@@ -449,11 +430,10 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen>
                         ),
 
                         SizedBox(height: 20.h),
-                        Divider(
-                            color: const Color(0xFFF0EDE9), height: 1),
+                        const Divider(
+                            color: AppColors.greyBorder, height: 1),
                         SizedBox(height: 20.h),
 
-                        // ── الكمية ──
                         Row(
                           mainAxisAlignment:
                           MainAxisAlignment.spaceBetween,
@@ -464,27 +444,25 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen>
                               children: [
                                 Text(
                                   'الكمية',
-                                  style: TextStyle(
+                                  style: AppTextStyles.bodyStyle.copyWith(
                                     fontSize: 15.sp,
-                                    fontWeight: FontWeight.bold,
-                                    color: Colors.black87,
+                                    color: AppColors.blackText,
                                   ),
                                 ),
                                 if (_isWeighed)
                                   Text(
                                     'خطوة 0.25 ${product.unitSymbol}',
-                                    style: TextStyle(
+                                    style: AppTextStyles.bodyStyle.copyWith(
                                       fontSize: 11.sp,
-                                      color: Colors.grey[400],
+                                      color: AppColors.lightGreyText,
                                     ),
                                   ),
                               ],
                             ),
 
-                            // stepper pill
                             Container(
                               decoration: BoxDecoration(
-                                color: const Color(0xFFF5F2EF),
+                                color: AppColors.lightGrey,
                                 borderRadius:
                                 BorderRadius.circular(30.r),
                               ),
@@ -510,12 +488,11 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen>
                                       _formatQty(
                                           quantity, product.unitSymbol),
                                       textAlign: TextAlign.center,
-                                      style: TextStyle(
+                                      style: AppTextStyles.bodyStyle.copyWith(
                                         fontSize: 14.sp,
-                                        fontWeight: FontWeight.bold,
                                         color: inCart
-                                            ? Colors.grey
-                                            : Colors.black87,
+                                            ? AppColors.lightGreyText
+                                            : AppColors.blackText,
                                       ),
                                     ),
                                   ),
@@ -538,11 +515,10 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen>
                         ),
 
                         SizedBox(height: 20.h),
-                        Divider(
-                            color: const Color(0xFFF0EDE9), height: 1),
+                        const Divider(
+                            color: AppColors.greyBorder, height: 1),
                         SizedBox(height: 20.h),
 
-                        // ── الوصف ──
                         if (product.description.isNotEmpty) ...[
                           Row(
                             children: [
@@ -558,10 +534,9 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen>
                               SizedBox(width: 8.w),
                               Text(
                                 'الوصف',
-                                style: TextStyle(
+                                style: AppTextStyles.bodyStyle.copyWith(
                                   fontSize: 15.sp,
-                                  fontWeight: FontWeight.bold,
-                                  color: Colors.black87,
+                                  color: AppColors.blackText,
                                 ),
                               ),
                             ],
@@ -569,10 +544,11 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen>
                           SizedBox(height: 10.h),
                           Text(
                             product.description,
-                            style: TextStyle(
+                            style: AppTextStyles.bodyStyle.copyWith(
                               fontSize: 13.sp,
-                              color: Colors.grey[600],
+                              color: AppColors.darkGreyText,
                               height: 1.75,
+                              fontWeight: FontWeight.normal,
                             ),
                           ),
                         ],
@@ -590,7 +566,6 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen>
     );
   }
 
-  // ── stepper button ──
   Widget _stepBtn({
     required IconData icon,
     required bool enabled,
@@ -603,21 +578,18 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen>
         width: 36.w,
         height: 36.h,
         decoration: BoxDecoration(
-          color: enabled ? AppColors.primaryRed : Colors.grey[200],
+          color: enabled ? AppColors.primaryRed : AppColors.greyBorder,
           shape: BoxShape.circle,
         ),
         child: Icon(
           icon,
           size: 16.sp,
-          color: enabled ? Colors.white : Colors.grey[400],
+          color: enabled ? AppColors.white : AppColors.lightGreyText,
         ),
       ),
     );
   }
 
-  // ══════════════════════════════════════════
-  //  CTA — إضافة للسلة
-  // ══════════════════════════════════════════
   Widget _buildCTA(BuildContext context, dynamic product) {
     return BlocBuilder<CartCubit, CartState>(
       builder: (context, cartState) {
@@ -628,11 +600,11 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen>
 
         return Container(
           padding: EdgeInsets.fromLTRB(20.w, 12.h, 20.w, 0),
-          decoration: BoxDecoration(
-            color: Colors.white,
+          decoration: const BoxDecoration(
+            color: AppColors.white,
             border: Border(
               top: BorderSide(
-                color: const Color(0xFFF0EDE9),
+                color: AppColors.greyBorder,
                 width: 1,
               ),
             ),
@@ -649,10 +621,10 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen>
                     : null,
                 style: ElevatedButton.styleFrom(
                   backgroundColor:
-                  isInCart ? Colors.green : AppColors.primaryRed,
-                  foregroundColor: Colors.white,
+                  isInCart ? AppColors.success : AppColors.primaryRed,
+                  foregroundColor: AppColors.white,
                   disabledBackgroundColor:
-                  isInCart ? Colors.green : Colors.grey[300],
+                  isInCart ? AppColors.success : AppColors.lightGrey,
                   elevation: 0,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(26.r),
@@ -674,9 +646,9 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen>
                           : product.quantityInStock > 0
                           ? 'إضافة للسلة · ${_formatPrice(total)} جنيه'
                           : 'غير متوفر',
-                      style: TextStyle(
+                      style: AppTextStyles.bodyStyle.copyWith(
                         fontSize: 15.sp,
-                        fontWeight: FontWeight.bold,
+                        color: AppColors.white,
                       ),
                     ),
                   ],
@@ -689,9 +661,6 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen>
     );
   }
 
-  // ══════════════════════════════════════════
-  //  Error state
-  // ══════════════════════════════════════════
   Widget _buildErrorState(BuildContext context, String error) {
     return Center(
       child: Padding(
@@ -699,14 +668,14 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen>
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(Icons.error_outline, size: 56.sp, color: Colors.red),
+            Icon(Icons.error_outline, size: 56.sp, color: AppColors.error),
             SizedBox(height: 16.h),
             Text('حدث خطأ في تحميل التفاصيل',
-                style: TextStyle(fontSize: 15.sp)),
+                style: AppTextStyles.bodyStyle.copyWith(fontSize: 15.sp)),
             SizedBox(height: 8.h),
             Text(error,
-                style:
-                TextStyle(fontSize: 12.sp, color: Colors.grey[500]),
+                style: AppTextStyles.bodyStyle.copyWith(
+                    fontSize: 12.sp, color: AppColors.greyText),
                 textAlign: TextAlign.center),
             SizedBox(height: 20.h),
             ElevatedButton(
@@ -717,7 +686,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen>
                   ),
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.primaryRed,
-                foregroundColor: Colors.white,
+                foregroundColor: AppColors.white,
                 elevation: 0,
                 shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(12.r)),
@@ -734,12 +703,12 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen>
     ScaffoldMessenger.of(context).hideCurrentSnackBar();
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text(msg),
+        content: Text(msg, style: AppTextStyles.bodyStyle.copyWith(color: AppColors.white, fontSize: 13.sp)),
         backgroundColor: color,
         duration: const Duration(seconds: 2),
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12)),
+            borderRadius: BorderRadius.circular(12.r)),
         margin: EdgeInsets.all(12.w),
       ),
     );

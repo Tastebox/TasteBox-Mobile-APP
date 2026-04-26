@@ -1,6 +1,7 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:tasteify/Core/utils/appText.dart';
 import 'package:tasteify/Core/utils/colors.dart';
 import 'package:tasteify/Feature/Cart/Presentation/widgets/QuantityControls.dart';
 import 'package:tasteify/Feature/Cart/ViewModel/Model/cartModel.dart';
@@ -14,7 +15,7 @@ class CartItemCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.white,
         borderRadius: BorderRadius.circular(16.r),
         boxShadow: [
           BoxShadow(
@@ -39,10 +40,9 @@ class CartItemCard extends StatelessWidget {
                     children: [
                       Text(
                         item.productName,
-                        style: TextStyle(
+                        style: AppTextStyles.bodyStyle.copyWith(
                           fontSize: 14.sp,
-                          fontWeight: FontWeight.bold,
-                          color: Colors.black87,
+                          color: AppColors.blackText,
                         ),
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
@@ -53,14 +53,14 @@ class CartItemCard extends StatelessWidget {
                           Icon(
                             CupertinoIcons.tag_fill,
                             size: 12.sp,
-                            color: AppColors.darkerRed.withOpacity(0.8),
+                            color: AppColors.primaryRed,
                           ),
                           SizedBox(width: 4.w),
                           Text(
                             '${item.finalPrice.toStringAsFixed(2)} ج.م / ${item.unitSymbol}',
-                            style: TextStyle(
+                            style: AppTextStyles.bodyStyle.copyWith(
                               fontSize: 12.sp,
-                              color: AppColors.darkerRed.withOpacity(0.8),
+                              color: AppColors.primaryRed,
                               fontWeight: FontWeight.w600,
                             ),
                           ),
@@ -73,7 +73,7 @@ class CartItemCard extends StatelessWidget {
             ),
           ),
 
-          Divider(height: 1, color: CupertinoColors.systemGrey5),
+          const Divider(height: 1, color: AppColors.greyBorder),
 
           Padding(
             padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 8.h),
@@ -85,17 +85,17 @@ class CartItemCard extends StatelessWidget {
                   children: [
                     Text(
                       'الإجمالي',
-                      style: TextStyle(
+                      style: AppTextStyles.bodyStyle.copyWith(
                         fontSize: 11.sp,
-                        color: CupertinoColors.systemGrey,
+                        color: AppColors.greyText,
+                        fontWeight: FontWeight.normal,
                       ),
                     ),
                     Text(
                       '${item.subtotal.toStringAsFixed(2)} ج.م',
-                      style: TextStyle(
+                      style: AppTextStyles.bodyStyle.copyWith(
                         fontSize: 15.sp,
-                        fontWeight: FontWeight.bold,
-                        color: Colors.black87,
+                        color: AppColors.blackText,
                       ),
                     ),
                   ],
@@ -123,7 +123,7 @@ class _ProductImage extends StatelessWidget {
       height: 75.h,
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(12.r),
-        color: CupertinoColors.systemGrey6,
+        color: AppColors.lightGrey,
       ),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(12.r),
@@ -133,7 +133,7 @@ class _ProductImage extends StatelessWidget {
           errorBuilder: (_, __, ___) => Icon(
             CupertinoIcons.photo,
             size: 30.sp,
-            color: CupertinoColors.systemGrey3,
+            color: AppColors.lightGreyText,
           ),
           loadingBuilder: (context, child, loadingProgress) {
             if (loadingProgress == null) return child;

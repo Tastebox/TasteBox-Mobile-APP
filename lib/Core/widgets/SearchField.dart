@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:tasteify/Core/utils/appText.dart';
 import 'package:tasteify/Core/utils/colors.dart';
 import 'package:tasteify/Feature/Search/presentation/Screen/SearchView.dart';
 
@@ -15,24 +16,23 @@ class SearchField extends StatelessWidget {
       ),
       child: AbsorbPointer(
         child: TextFormField(
-          style: TextStyle(
+          style: AppTextStyles.bodyStyle.copyWith(
             fontSize: 16.sp,
-            color: Color(0xffF6EFEF),
-            fontFamily: 'Cairo',
-            fontWeight: FontWeight.bold,
+            color: AppColors.blackText,
           ),
           decoration: InputDecoration(
-            suffixIcon: Icon(Icons.search_rounded, size: 30.sp),
-            hintText: 'ابحث',
+            suffixIcon: Icon(Icons.search_rounded, size: 28.sp, color: AppColors.primaryRed),
+            hintText: 'ابحث عن منتجك المفضل...',
             filled: true,
-            fillColor: AppColors.lightGreyText.withOpacity(0.2),
+            fillColor: AppColors.lightGrey,
             border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(10.r),
+              borderRadius: BorderRadius.circular(12.r),
               borderSide: BorderSide.none,
             ),
-            hintStyle: TextStyle(fontSize: 16.sp, color: AppColors.greyText),
+            hintStyle: AppTextStyles.hintStyle.copyWith(fontSize: 14.sp),
+            contentPadding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
           ),
-          textAlign: TextAlign.left,
+          textAlign: TextAlign.right,
         ),
       ),
     );

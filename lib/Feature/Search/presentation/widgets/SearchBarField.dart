@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:tasteify/Core/utils/appText.dart';
 import 'package:tasteify/Core/utils/colors.dart';
 import 'package:tasteify/Feature/Search/ViewModel/Cubit/search_cubit.dart';
 
@@ -17,26 +18,24 @@ class SearchBarField extends StatelessWidget {
   Widget build(BuildContext context) {
     return TextFormField(
       controller: controller,
-      style: TextStyle(
+      style: AppTextStyles.bodyStyle.copyWith(
         fontSize: 16.sp,
-        color: Colors.black87,
-        fontFamily: 'Cairo',
-        fontWeight: FontWeight.bold,
+        color: AppColors.blackText,
       ),
       decoration: InputDecoration(
         suffixIcon: GestureDetector(
           onTap: () => cubit.search(controller.text),
-          child: Icon(Icons.search_rounded, size: 30.sp),
+          child: Icon(Icons.search_rounded, size: 28.sp, color: AppColors.primaryRed),
         ),
-        prefixIcon: Icon(Icons.mic_none_rounded, size: 26.sp),
-        hintText: 'ابحث',
+        hintText: 'ابحث عن منتجك المفضل...',
         filled: true,
-        fillColor: AppColors.lightGreyText.withOpacity(0.2),
+        fillColor: AppColors.lightGrey,
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(10.r),
+          borderRadius: BorderRadius.circular(12.r),
           borderSide: BorderSide.none,
         ),
-        hintStyle: TextStyle(fontSize: 16.sp, color: AppColors.greyText),
+        hintStyle: AppTextStyles.hintStyle.copyWith(fontSize: 14.sp),
+        contentPadding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
       ),
       textAlign: TextAlign.right,
       textInputAction: TextInputAction.search,
