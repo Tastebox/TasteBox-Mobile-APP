@@ -90,7 +90,6 @@ class CartCubit extends Cubit<CartState> {
       emit(AddToCartSuccess(cart: _currentCart!));
       await getCart(showLoading: false);
     } catch (e) {
-      // لو فشل بنرجع السلة القديمة
       if (previousCart != null) {
         _currentCart = previousCart;
         emit(CartLoaded(cart: _currentCart!));
@@ -103,7 +102,6 @@ class CartCubit extends Cubit<CartState> {
     final previousCart = _currentCart;
 
     if (_currentCart != null) {
-      // حذف لحظي من القائمة المحلية
       final updatedItems = _currentCart!.items.where((item) => item.productId != productId).toList();
       _currentCart = CartModel(
         id: _currentCart!.id,
@@ -119,7 +117,6 @@ class CartCubit extends Cubit<CartState> {
       final token = await _getToken();
       if (token == null) return;
 
-      // بنحتاج الـ ID الحقيقي من السلة الأصلية
       final response = await _dio.get(_baseUrl, options: _authOptions(token));
       final realCart = CartModel.fromJson(response.data);
       final item = realCart.items.firstWhere((e) => e.productId == productId);

@@ -24,6 +24,8 @@ dependencies:
   intl: ^0.20.2
   dio: ^5.9.0
   google_sign_in: ^6.1.0
+  skeletonizer: ^1.4.1
+
 dev_dependencies:
   flutter_test:
     sdk: flutter
