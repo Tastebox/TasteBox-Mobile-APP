@@ -23,6 +23,28 @@ class _RegisterScreenState extends State<RegisterScreen> {
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
 
+  String? _passwordValidator(String? value) {
+    if (value == null || value.isEmpty) {
+      return 'يرجى إدخال كلمة المرور';
+    }
+    if (value.length < 8) {
+      return 'كلمة المرور يجب أن لا تقل عن 8 أحرف';
+    }
+    if (!value.contains(RegExp(r'[A-Z]'))) {
+      return 'يجب أن تحتوي على حرف كبير واحد على الأقل (A-Z)';
+    }
+    if (!value.contains(RegExp(r'[a-z]'))) {
+      return 'يجب أن تحتوي على حرف صغير واحد على الأقل (a-z)';
+    }
+    if (!value.contains(RegExp(r'[0-9]'))) {
+      return 'يجب أن تحتوي على رقم واحد على الأقل';
+    }
+    if (!value.contains(RegExp(r'[!@#$%^&*(),.?":{}|<>]'))) {
+      return 'يجب أن تحتوي على رمز خاص واحد على الأقل (!@#%^&*)';
+    }
+    return null;
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -56,6 +78,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
                               label: 'الاسم الأول',
                               hint: 'ادخل الاسم الأول',
                               controller: _fNameController,
+                              validator: (v) =>
+                                  v!.isEmpty ? 'يرجى إدخال الاسم الأول' : null,
                             ),
                           ),
                           SizedBox(width: 15.w),
@@ -64,6 +88,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
                               label: 'الاسم الأخير',
                               hint: 'ادخل الاسم الأخير',
                               controller: _lNameController,
+                              validator: (v) =>
+                                  v!.isEmpty ? 'يرجى إدخال الاسم الأخير' : null,
                             ),
                           ),
                         ],
@@ -73,12 +99,21 @@ class _RegisterScreenState extends State<RegisterScreen> {
                         label: 'رقم الهاتف',
                         hint: 'ادخل رقم هاتفك',
                         controller: _phoneController,
+                        keyboardType: TextInputType.phone,
+                        validator: (v) =>
+                            v!.isEmpty ? 'يرجى إدخال رقم الهاتف' : null,
                       ),
                       SizedBox(height: 15.h),
                       LoginTextField(
                         label: 'البريد الإلكتروني',
                         hint: 'example@mail.com',
                         controller: _emailController,
+                        keyboardType: TextInputType.emailAddress,
+                        validator: (v) {
+                          if (v!.isEmpty) return 'يرجى إدخال البريد الإلكتروني';
+                          if (!v.contains('@')) return 'بريد إلكتروني غير صالح';
+                          return null;
+                        },
                       ),
                       SizedBox(height: 15.h),
                       LoginTextField(
@@ -86,6 +121,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
                         hint: '********',
                         controller: _passwordController,
                         obscure: true,
+                        keyboardType: TextInputType.visiblePassword,
+                        validator: _passwordValidator,
                       ),
                       SizedBox(height: 30.h),
                       BlocConsumer<AuthCubit, AuthState>(

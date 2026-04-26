@@ -9,6 +9,7 @@ class LoginTextField extends StatefulWidget {
   final String hint;
   final bool obscure;
   final TextInputType keyboardType;
+  final String? Function(String?)? validator;
 
   const LoginTextField({
     super.key,
@@ -17,6 +18,7 @@ class LoginTextField extends StatefulWidget {
     required this.hint,
     this.obscure = false,
     this.keyboardType = TextInputType.text,
+    this.validator,
   });
 
   @override
@@ -47,6 +49,8 @@ class _LoginTextFieldState extends State<LoginTextField> {
           textAlign: TextAlign.right,
           obscureText: _obscure,
           keyboardType: widget.keyboardType,
+          validator: widget.validator,
+          autovalidateMode: AutovalidateMode.onUserInteraction,
           decoration: InputDecoration(
             hintText: widget.hint,
             hintStyle: TextStyle(
@@ -59,6 +63,10 @@ class _LoginTextFieldState extends State<LoginTextField> {
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(10.r),
               borderSide: BorderSide.none,
+            ),
+            errorStyle: TextStyle(
+              fontFamily: 'Cairo',
+              fontSize: 12.sp,
             ),
             contentPadding: EdgeInsets.symmetric(
               horizontal: 18.w,
