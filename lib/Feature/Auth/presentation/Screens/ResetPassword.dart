@@ -20,7 +20,31 @@ class ResetPasswordScreen extends StatefulWidget {
 class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
   final _otpController = TextEditingController();
   final _passwordController = TextEditingController();
+  final _confirmPasswordController = TextEditingController();
+  final _formKey = GlobalKey<FormState>();
   String? _resetToken;
+
+  String? _passwordValidator(String? value) {
+    if (value == null || value.isEmpty) {
+      return 'يرجى إدخال كلمة المرور';
+    }
+    if (value.length < 8) {
+      return 'كلمة المرور يجب أن لا تقل عن 8 أحرف';
+    }
+    if (!value.contains(RegExp(r'[A-Z]'))) {
+      return 'يجب أن تحتوي على حرف كبير واحد على الأقل (A-Z)';
+    }
+    if (!value.contains(RegExp(r'[a-z]'))) {
+      return 'يجب أن تحتوي على حرف صغير واحد على الأقل (a-z)';
+    }
+    if (!value.contains(RegExp(r'[0-9]'))) {
+      return 'يجب أن تحتوي على رقم واحد على الأقل';
+    }
+    if (!value.contains(RegExp(r'[!@#$%^&*(),.?":{}|<>]'))) {
+      return 'يجب أن تحتوي على رمز خاص واحد على الأقل (!@#%^&*)';
+    }
+    return null;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -30,7 +54,8 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
         children: [
           const Header(
             title: 'تعيين كلمة المرور',
-            subtitle: 'أدخل الكود المرسل إليك وكلمة المرور الجديدة لاستعادة الوصول لحسابك.',
+            subtitle:
+                'أدخل الكود المرسل إليك وكلمة المرور الجديدة لاستعادة الوصول لحسابك.',
           ),
           Expanded(
             child: Container(
@@ -51,21 +76,27 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
                     ScaffoldMessenger.of(context).showSnackBar(
                       SnackBar(
                         backgroundColor: AppColors.success,
-                        content: Text('تم التحقق من الكود بنجاح!', style: AppTextStyles.bodyStyle.copyWith(color: Colors.white)),
+                        content: Text('تم التحقق من الكود بنجاح!',
+                            style: AppTextStyles.bodyStyle
+                                .copyWith(color: Colors.white)),
                       ),
                     );
                   } else if (state is ForgotPasswordVerifyOtpError) {
                     ScaffoldMessenger.of(context).showSnackBar(
                       SnackBar(
                         backgroundColor: AppColors.primaryRed,
-                        content: Text(state.error, style: AppTextStyles.bodyStyle.copyWith(color: Colors.white)),
+                        content: Text(state.error,
+                            style: AppTextStyles.bodyStyle
+                                .copyWith(color: Colors.white)),
                       ),
                     );
                   } else if (state is ResetPasswordSuccess) {
                     ScaffoldMessenger.of(context).showSnackBar(
                       SnackBar(
                         backgroundColor: AppColors.success,
-                        content: Text('تم تغيير كلمة المرور بنجاح!', style: AppTextStyles.bodyStyle.copyWith(color: Colors.white)),
+                        content: Text('تم تغيير كلمة المرور بنجاح!',
+                            style: AppTextStyles.bodyStyle
+                                .copyWith(color: Colors.white)),
                       ),
                     );
                     Navigator.pushAndRemoveUntil(
@@ -77,58 +108,88 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
                     ScaffoldMessenger.of(context).showSnackBar(
                       SnackBar(
                         backgroundColor: AppColors.primaryRed,
-                        content: Text(state.error, style: AppTextStyles.bodyStyle.copyWith(color: Colors.white)),
+                        content: Text(state.error,
+                            style: AppTextStyles.bodyStyle
+                                .copyWith(color: Colors.white)),
                       ),
                     );
                   }
                 },
                 builder: (context, state) {
-                  return Column(
-                    children: [
-                      if (_resetToken == null) ...[
-                        LoginTextField(
-                          label: 'كود التحقق (OTP)',
-                          hint: '123456',
-                          controller: _otpController,
-                        ),
-                        SizedBox(height: 30.h),
-                        state is ForgotPasswordVerifyOtpLoading
-                            ? const CircularProgressIndicator(color: AppColors.primaryRed)
-                            : LoginButton(
-                                text: 'تحقق من الكود',
-                                onPressed: () {
-                                  if (_otpController.text.isNotEmpty) {
-                                    context.read<AuthCubit>().forgotPasswordVerifyOtp(
-                                          email: widget.email,
-                                          code: _otpController.text,
-                                        );
-                                  }
-                                },
-                              ),
-                      ] else ...[
-                        LoginTextField(
-                          label: 'كلمة المرور الجديدة',
-                          hint: '********',
-                          controller: _passwordController,
-                          obscure: true,
-                        ),
-                        SizedBox(height: 30.h),
-                        state is ResetPasswordLoading
-                            ? const CircularProgressIndicator(color: AppColors.primaryRed)
-                            : LoginButton(
-                                text: 'حفظ كلمة المرور',
-                                onPressed: () {
-                                  if (_passwordController.text.isNotEmpty) {
-                                    context.read<AuthCubit>().resetPassword(
-                                          email: widget.email,
-                                          resetToken: _resetToken!,
-                                          newPassword: _passwordController.text,
-                                        );
-                                  }
-                                },
-                              ),
-                      ],
-                    ],
+                  return SingleChildScrollView(
+                    child: Form(
+                      key: _formKey,
+                      child: Column(
+                        children: [
+                          if (_resetToken == null) ...[
+                            LoginTextField(
+                              label: 'كود التحقق (OTP)',
+                              hint: '123456',
+                              controller: _otpController,
+                              keyboardType: TextInputType.number,
+                              validator: (v) =>
+                                  v!.isEmpty ? 'يرجى إدخال كود التحقق' : null,
+                            ),
+                            SizedBox(height: 30.h),
+                            state is ForgotPasswordVerifyOtpLoading
+                                ? const CircularProgressIndicator(
+                                    color: AppColors.primaryRed)
+                                : LoginButton(
+                                    text: 'تحقق من الكود',
+                                    onPressed: () {
+                                      if (_formKey.currentState!.validate()) {
+                                        context
+                                            .read<AuthCubit>()
+                                            .forgotPasswordVerifyOtp(
+                                              email: widget.email,
+                                              code: _otpController.text,
+                                            );
+                                      }
+                                    },
+                                  ),
+                          ] else ...[
+                            LoginTextField(
+                              label: 'كلمة المرور الجديدة',
+                              hint: '********',
+                              controller: _passwordController,
+                              obscure: true,
+                              validator: _passwordValidator,
+                            ),
+                            SizedBox(height: 15.h),
+                            LoginTextField(
+                              label: 'تأكيد كلمة المرور',
+                              hint: '********',
+                              controller: _confirmPasswordController,
+                              obscure: true,
+                              validator: (v) {
+                                if (v!.isEmpty) return 'يرجى تأكيد كلمة المرور';
+                                if (v != _passwordController.text) {
+                                  return 'كلمتا المرور غير متطابقتين';
+                                }
+                                return null;
+                              },
+                            ),
+                            SizedBox(height: 30.h),
+                            state is ResetPasswordLoading
+                                ? const CircularProgressIndicator(
+                                    color: AppColors.primaryRed)
+                                : LoginButton(
+                                    text: 'حفظ كلمة المرور',
+                                    onPressed: () {
+                                      if (_formKey.currentState!.validate()) {
+                                        context.read<AuthCubit>().resetPassword(
+                                              email: widget.email,
+                                              resetToken: _resetToken!,
+                                              newPassword:
+                                                  _passwordController.text,
+                                            );
+                                      }
+                                    },
+                                  ),
+                          ],
+                        ],
+                      ),
+                    ),
                   );
                 },
               ),
