@@ -9,6 +9,9 @@ import 'package:tasteify/Feature/Auth/presentation/Screens/Login.dart';
 import 'package:tasteify/Feature/Order/presentation/views/orderView.dart';
 import 'package:tasteify/Feature/Profile/Presentation/Screens/ProfileView.dart';
 import 'package:tasteify/Feature/Settings/presentation/Widgets/setting_item.dart';
+import 'package:tasteify/Feature/Settings/presentation/screens/AboutUsView.dart';
+import 'package:tasteify/Feature/Settings/presentation/screens/PrivacyPolicyView.dart';
+import 'package:tasteify/Feature/Settings/presentation/screens/TermsAndConditionsView.dart';
 
 class SettingView extends StatefulWidget {
   const SettingView({super.key});
@@ -65,15 +68,30 @@ class _SettingViewState extends State<SettingView> {
               items: [
                 SettingItem(
                   title: 'عنا',
-                  onTap: () {},
+                  onTap: () {
+                    Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                            builder: (context) => const AboutUsView()));
+                  },
                 ),
                 SettingItem(
                   title: 'سياسة الخصوصية',
-                  onTap: () {},
+                  onTap: () {
+                    Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                            builder: (context) => const PrivacyPolicyView()));
+                  },
                 ),
                 SettingItem(
                   title: 'الشروط والاحكام',
-                  onTap: () {},
+                  onTap: () {
+                    Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                            builder: (context) => const TermsAndConditionsView()));
+                  },
                 ),
                 SettingItem(
                     icon: Icons.logout,
